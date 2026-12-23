@@ -32,3 +32,9 @@
 ## 3. Hình ảnh & Metadata
 - Có sẵn `thumb_url_webp` và `poster_url_webp` (ưu tiên dùng WebP để tải nhanh trên TV, fallback sang `thumb_url`/`poster_url`).
 - Có sẵn đối tượng `tmdb` (`id`, `type`, `season`, `url`) và `imdb` (`id`, `url`).
+
+## 4. Cấu trúc phản hồi (gọi thật 23/12/2026)
+- Danh sách: `{status, paginate{current_page,total_page,total_items,items_per_page}, cat?, items[]}`; tìm kiếm không có `cat`.
+- Chi tiết: `{status, movie}`; tập nằm ở `movie.episodes[]` = `{server_name, items[]}`.
+- `movie.category` là object đánh số: `{"1": {group{name}, list[{name}]}}` (không phải mảng, không có slug).
+- API trả `access-control-allow-origin: *`, gọi trực tiếp từ trình duyệt được.

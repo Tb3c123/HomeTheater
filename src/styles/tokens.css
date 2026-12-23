@@ -1,0 +1,36 @@
+:root {
+  /* Bảng màu Theater Dark (DESIGN.md) */
+  --bg: #0d0f14;
+  --surface: #141821;
+  --surface-elev: #1e2433;
+  --line: #2a3142;
+  --fg: #f1f5f9;
+  --dim: #94a3b8;
+  --accent: #e11d48;
+  --ok: #22c55e;
+
+  /* Safe margin 5% chống overscan trên TV */
+  --safe-x: 5vw;
+  --safe-y: 5vh;
+
+  /* Thang chữ TV 1080p */
+  --text-hero: 40px;
+  --text-row: 22px;
+  --text-card: 17px;
+  --text-meta: 14px;
+
+  --radius: 8px;
+  --focus-ring: 3px;
+  --focus-scale: 1.04;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --safe-x: 16px;
+    --safe-y: 16px;
+    --text-hero: 28px;
+    --text-row: 19px;
+    --text-card: 15px;
+    --text-meta: 13px;
+  }
+}

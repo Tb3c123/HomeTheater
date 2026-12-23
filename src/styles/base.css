@@ -1,0 +1,74 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--text-card);
+  line-height: 1.5;
+}
+
+#app {
+  min-height: 100vh;
+  padding: var(--safe-y) var(--safe-x);
+}
+
+h1 {
+  font-size: var(--text-hero);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: var(--text-row);
+  font-weight: 600;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* Dùng :focus (không dùng :focus-visible) vì TV đời cũ chưa hỗ trợ. */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+[tabindex]:focus {
+  outline: var(--focus-ring) solid var(--accent);
+  outline-offset: 2px;
+  background-color: var(--surface-elev);
+  transform: scale(var(--focus-scale));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  [tabindex] {
+    transition: transform 0.12s ease-out;
+  }
+}

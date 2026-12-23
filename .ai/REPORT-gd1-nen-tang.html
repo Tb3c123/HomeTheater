@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- report-meta: tpl=before_after accent=#7c3aed -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giai đoạn 1: nền tảng, API và store</title>
+<style>
+:root{--bg:#fff;--fg:#1b1b22;--dim:#5b5b6b;--line:#e3e1ec;--card:#f7f6fb;--ac:#7c3aed}
+@media(prefers-color-scheme:dark){:root{--bg:#121118;--fg:#ecebf3;--dim:#a3a1b3;--line:#2e2b3b;--card:#1a1823;--ac:#a78bfa}}
+body{margin:0;padding:20px 16px;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif}
+main{max-width:720px;margin:auto}
+h1{font-size:22px;line-height:1.3;margin:0 0 8px}
+h2{font-size:17px;margin:26px 0 8px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.cmp>div{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card)}
+.cmp>div:last-child{border-color:var(--ac)}
+.cmp b{color:var(--ac)}
+ul{padding-left:18px;margin:6px 0}
+code{font-size:13px;overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--ac);margin-top:22px}
+p.note{color:var(--dim)}
+</style>
+</head>
+<body><main>
+<h1>Nền tảng đã chạy: build đạt, 7 danh sách và chi tiết phim đọc được từ API thật</h1>
+<p>Chưa có màn hình phim nào. Đây là lớp dữ liệu, lưu trữ và điều hướng để dựng giao diện ở bước sau. Chưa thử trên TV hay trình duyệt thật.</p>
+<h2>Trước và sau</h2>
+<div class="cmp">
+<div><b>Trước</b><ul><li>Chỉ có tài liệu và kế hoạch.</li><li>Cấu trúc API mới biết ở mức danh sách endpoint.</li></ul></div>
+<div><b>Sau</b><ul><li>Dự án Vite + TypeScript strict.</li><li>Client NguonC có cache 80 mục trong 5 phút.</li><li>Đọc catalog NAS (.json, .m3u).</li><li>Lưu trữ cục bộ, router nhớ vị trí cuộn.</li><li>Bảng màu Theater Dark và viền focus.</li></ul></div>
+</div>
+<h2>Cần để ý ở bước sau</h2>
+<ul>
+<li><b>proxyUrl</b> đã lưu được trong cài đặt nhưng chưa dùng, vì chưa rõ nó proxy cái gì. API NguonC cho phép gọi chéo miền nên hiện không cần.</li>
+<li><b>directUrls</b> được hiểu là bảng <code>slug/episodeSlug</code> → link .m3u8/.mp4 của bạn.</li>
+<li>Thêm <code>vite.config.ts</code> (ngoài danh sách yêu cầu) để hạ cú pháp xuống ES2019 cho TV cũ và cho phép đặt ở thư mục con.</li>
+<li>Router khôi phục cuộn của cửa sổ; nếu giao diện dùng khung cuộn riêng thì phải sửa.</li>
+</ul>
+<h2>Đã kiểm tra</h2>
+<ul>
+<li><code>npm run build</code>: tsc và vite build đạt; 0 lỗ hổng theo npm audit.</li>
+<li>Gọi thật 7 endpoint danh sách/tìm kiếm và 1 trang chi tiết: đều trả dữ liệu.</li>
+<li>Script tạm: LRU và TTL, parser catalog (chặn link <code>javascript:</code>), giới hạn 12 từ khóa, settings hỏng, phân tích hash. Đạt.</li>
+<li>Chưa kiểm tra: cuộn và Back của router trong trình duyệt, giao diện CSS.</li>
+</ul>
+<details><summary>Cấu trúc API thực tế và số dòng</summary>
+<ul>
+<li>Tập phim ở <code>movie.episodes[].server_name / items[]</code>.</li>
+<li><code>movie.category</code> là object đánh số, mỗi mục có <code>group</code> và <code>list</code>.</li>
+<li>Tệp dài nhất: <code>src/core/storage.ts</code>, khoảng 90 dòng (giới hạn 150).</li>
+</ul>
+</details>
+<p class="note">Ngày 23/12/2026. Tệp chưa commit từ trước, <code>.ai/PLAN-home-theater.html</code>, được giữ nguyên.</p>
+</main></body>
+</html>
