@@ -6,3 +6,7 @@ dist/
 .DS_Store
 .cache/
 .ai/*.tmp
+project.yaml
+AGENTS.local.md
+memory/
+
