@@ -1,0 +1,140 @@
+.dim {
+  color: var(--dim);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42vh;
+  margin-bottom: 24px;
+  border-radius: var(--radius);
+}
+
+.hero-info {
+  flex: 1;
+  min-width: 0;
+  padding-right: 24px;
+}
+
+.hero h1 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.hero-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 60ch;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.hero-art {
+  max-width: 40%;
+  max-height: 46vh;
+  border-radius: var(--radius);
+}
+
+.btn,
+.chip {
+  display: inline-block;
+  margin: 0 10px 10px 0;
+  padding: 10px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  scroll-margin: 24px;
+}
+
+/* Lên lại đầu trang đủ xa để thấy tiêu đề hero. */
+.hero .btn {
+  scroll-margin-top: 50vh;
+}
+
+.chip {
+  padding: 6px 14px;
+}
+
+.btn-primary,
+.chip[aria-current] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Nút nền đỏ khi focus cần viền sáng khác màu nền. */
+.btn-primary:focus,
+.chip[aria-current]:focus {
+  outline-color: var(--fg);
+  background-color: var(--accent);
+}
+
+.btn-off {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.state {
+  padding: 24px 0;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.pager .dim {
+  margin: 0 16px 10px 6px;
+}
+
+.filter-group h2 {
+  margin: 8px 0;
+}
+
+.search-bar {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 560px;
+  margin-right: 12px;
+  padding: 10px 14px;
+}
+
+.kbd {
+  max-width: 640px;
+  margin-bottom: 16px;
+}
+
+.kbd-row {
+  display: flex;
+  justify-content: center;
+}
+
+.kbd-key {
+  flex: 1;
+  max-width: 60px;
+  min-width: 0;
+  margin: 3px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.kbd-mid {
+  max-width: 120px;
+}
+
+.kbd-wide {
+  max-width: 220px;
+}

@@ -1,0 +1,92 @@
+/* Sidebar trái gọn; mở rộng đè lên nội dung khi có focus (không xô lệch bố cục). */
+:root {
+  --nav-w: calc(56px + var(--safe-x));
+}
+
+#app {
+  padding: 0;
+}
+
+.main {
+  min-width: 0;
+  margin-left: var(--nav-w);
+  padding: var(--safe-y) var(--safe-x) var(--safe-y) 16px;
+}
+
+.sidebar {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: var(--nav-w);
+  padding: var(--safe-y) 8px var(--safe-y) calc(var(--safe-x) / 2);
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.sidebar:focus-within {
+  width: calc(var(--nav-w) + 130px);
+}
+
+.nav-item {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 4px 0;
+  padding: 10px;
+  border-radius: var(--radius);
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.nav-item[aria-current] {
+  color: var(--fg);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-label {
+  display: none;
+  margin-left: 12px;
+}
+
+.sidebar:focus-within .nav-label {
+  display: inline;
+}
+
+@media (max-width: 767px) {
+  .main {
+    margin-left: 0;
+    padding: var(--safe-y) var(--safe-x) 88px;
+  }
+
+  .sidebar,
+  .sidebar:focus-within {
+    top: auto;
+    right: 0;
+    flex-direction: row;
+    justify-content: space-around;
+    width: auto;
+    padding: 4px;
+    border-top: 1px solid var(--line);
+  }
+
+  .sidebar:focus-within .nav-label {
+    display: none;
+  }
+}

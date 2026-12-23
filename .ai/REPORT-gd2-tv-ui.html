@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Báo cáo GĐ2 — TV UI & D-pad</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:820px;margin:32px auto;padding:0 16px;background:#0d0f14;color:#f1f5f9}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #2a3142;padding:6px 10px;text-align:left}
+h2{margin-top:28px}
+</style>
+</head>
+<body>
+<h1>Giai đoạn 2 — Giao diện TV &amp; điều hướng D-pad</h1>
+<p><b>Kết quả:</b> xong. <code>npm run build</code> pass (JS 22 kB, CSS 5,5 kB trước gzip), mọi tệp mã/CSS ≤ 150 dòng.</p>
+<h2>Đã kiểm chứng (Chromium headless, API thật)</h2>
+<table>
+<tr><th>Kịch bản</th><th>Kết quả</th></tr>
+<tr><td>Mũi tên giữa hero, các hàng phim, sidebar, chip lọc, bàn phím ảo</td><td>Đạt</td></tr>
+<tr><td>Back từ trang phim: khôi phục focus và vị trí cuộn</td><td>Đạt</td></tr>
+<tr><td>Back đóng bảng lọc / bàn phím ảo trước khi rời trang</td><td>Đạt</td></tr>
+<tr><td>Phân trang, tìm kiếm, giữ kết quả khi quay lại</td><td>Đạt</td></tr>
+<tr><td>Mất mạng rồi bấm Thử lại; NAS chưa cấu hình; lịch sử rỗng</td><td>Đạt</td></tr>
+<tr><td>Bố cục 390px (thanh điều hướng dưới đáy)</td><td>Đạt (xem ảnh chụp)</td></tr>
+</table>
+<h2>Chưa kiểm chứng</h2>
+<ul>
+<li>TV thật (webOS, Tizen, Android TV), gồm mã phím Back 461/10009 và trình duyệt cũ.</li>
+<li>Nguồn NAS có dữ liệu thật; ảnh lỗi (fallback mới xem qua mã).</li>
+</ul>
+<h2>Giới hạn &amp; việc còn lại</h2>
+<ul>
+<li>API NguonC chỉ lọc một tiêu chí mỗi lần, chưa kết hợp được thể loại + quốc gia + năm.</li>
+<li>Danh sách thể loại/quốc gia là danh sách cố định, chỉ gồm slug đã gọi thử.</li>
+<li>Lịch sử xem trống cho tới khi GĐ3 ghi dữ liệu.</li>
+<li>GĐ3: trang chi tiết, trình phát, cài đặt. Repo chưa có remote nên chưa push.</li>
+</ul>
+</body>
+</html>
