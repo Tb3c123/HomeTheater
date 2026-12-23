@@ -1,0 +1,5 @@
+# Changelog — Home Theater
+
+## [0.1.0] — 23/12/2026
+- Khởi tạo repo `HomeTheater`, thiết lập `AGENTS.md`, `DESIGN.md` (TV 10-foot UI), `docs/SPEC.md`, `docs/API-NOTES.md` (kết quả khảo sát thực tế API `phim.nguonc.com` và ràng buộc `embed`/`SAMEORIGIN`).
+- Lưu bản kế hoạch trực quan tại `.ai/PLAN-home-theater.html`.
