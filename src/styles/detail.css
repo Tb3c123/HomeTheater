@@ -4,6 +4,8 @@
   flex-wrap: wrap;
   align-items: flex-start;
   margin-top: 12px;
+  overflow: hidden;
+  border-radius: var(--radius);
 }
 
 /* Ảnh nền mờ bằng opacity, không dùng blur (nặng cho TV). */
@@ -20,7 +22,10 @@
 
 .detail-poster {
   position: relative;
+  flex: 0 0 220px;
   width: 220px;
+  height: 330px;
+  padding-top: 0;
   margin: 16px 24px 16px 16px;
 }
 

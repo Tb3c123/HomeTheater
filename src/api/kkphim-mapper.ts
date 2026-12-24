@@ -92,9 +92,11 @@ function imdbUrl(raw: unknown): string {
 export function toDetail(raw: unknown): FilmDetail {
   const body = dict(raw);
   const m = dict(body.movie);
+  const rawTime = str(m.time).trim();
+  const time = /^(phút\/tập|đang cập nhật|\?\s*phút)$/i.test(rawTime) ? '' : rawTime;
   return {
     ...toFilm(m, CDN),
-    time: str(m.time),
+    time,
     director: names(list(m.director)).join(', '),
     casts: names(list(m.actor)).join(', '),
     categories: toCategories(m),
