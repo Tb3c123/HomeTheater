@@ -7,7 +7,7 @@ import './styles/detail.css';
 import './styles/watch.css';
 import './styles/watch-player.css';
 import './styles/settings.css';
-import { bindAndroidBack } from './core/capacitor-back';
+import { bindAndroidBack, createExitGuard, exitApp } from './core/capacitor-back';
 import { createRouter, type Route } from './core/router';
 import { createSpatialNav } from './core/spatial-nav';
 import { getSettings } from './core/storage';
@@ -25,7 +25,18 @@ import { createSidebar } from './ui/sidebar';
 const app = document.getElementById('app')!;
 const main = h('main', { class: 'main', 'data-zone': 'main' });
 const sidebar = createSidebar();
-const nav = createSpatialNav(() => router.back());
+const exitToast = h(
+  'div',
+  { class: 'exit-toast', role: 'status', 'aria-live': 'polite' },
+  'Bấm Back thêm lần nữa để thoát',
+);
+const exitGuard = createExitGuard({
+  onWarn: (show) => exitToast.classList.toggle('show', show),
+  onExit: exitApp,
+});
+const nav = createSpatialNav(() => {
+  if (!router.back()) exitGuard.press();
+});
 let turn = 0;
 let cleanups: (() => void)[] = [];
 
@@ -34,6 +45,7 @@ async function render(route: Route): Promise<void> {
   cleanups.splice(0).forEach((run) => run());
   (document.activeElement as HTMLElement | null)?.blur();
   nav.reset();
+  if (route.name !== 'home') exitGuard.reset();
   sidebar.setActive(route);
   const view = h('div', {});
   fill(main, view);
@@ -62,7 +74,7 @@ async function render(route: Route): Promise<void> {
 
 const router = createRouter(render);
 applyTheme(getSettings().theme);
-app.append(sidebar.el, main);
+app.append(sidebar.el, main, exitToast);
 nav.start();
 bindAndroidBack();
 router.start();

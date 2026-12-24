@@ -72,13 +72,15 @@ export function createRouter(render: (route: Route) => void | Promise<void>) {
       scrolls.delete(index);
       void apply();
     },
-    /** Phím Back trên remote: lùi trong app, không thoát app khi mở thẳng trang con. */
-    back(): void {
+    /** Phím Back trên remote: lùi trong app; ở Trang chủ trả về `false` để xử lý thoát app. */
+    back(): boolean {
+      if (parseHash(location.hash).name === 'home') return false;
       if (index > 0) history.back();
-      else if (parseHash(location.hash).name !== 'home') {
+      else {
         history.replaceState({ idx: 0 }, '', href('home'));
         void apply();
       }
+      return true;
     },
   };
 }

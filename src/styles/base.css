@@ -72,3 +72,24 @@ select:focus,
     transition: transform 0.12s ease-out;
   }
 }
+
+.exit-toast {
+  display: none;
+  position: fixed;
+  bottom: max(var(--safe-y), 24px);
+  left: 50%;
+  z-index: 100;
+  padding: 10px 22px;
+  font-size: var(--text-card);
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--surface-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.exit-toast.show {
+  display: block;
+}
