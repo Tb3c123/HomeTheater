@@ -1,5 +1,5 @@
-import * as api from '../api/nguonc-client';
-import type { PaginatedFilms } from '../api/types';
+import * as api from '../../api/nguonc-client';
+import type { PaginatedFilms } from '../../api/types';
 
 type Options = [slug: string, label: string][];
 

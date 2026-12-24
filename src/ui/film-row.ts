@@ -13,7 +13,7 @@ export function createFilmRow(id: string, title: string, moreHref: string) {
     setFilms(films: FilmItem[]): void {
       track.textContent = '';
       track.append(...films.map((f) => filmCard(f, id)));
-      track.append(link(moreHref, `${id}:more`, 'card-more', 'Xem tất cả ›'));
+      if (moreHref) track.append(link(moreHref, `${id}:more`, 'card-more', 'Xem tất cả ›'));
     },
     setMessage(node: Node): void {
       track.textContent = '';

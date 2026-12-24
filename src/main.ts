@@ -3,13 +3,18 @@ import './styles/base.css';
 import './styles/layout.css';
 import './styles/cards.css';
 import './styles/pages.css';
+import './styles/detail.css';
+import './styles/watch.css';
+import './styles/settings.css';
 import { createRouter, type Route } from './core/router';
 import { createSpatialNav } from './core/spatial-nav';
 import { browsePage } from './pages/browse';
 import type { PageContext } from './pages/context';
+import { detailPage } from './pages/detail';
 import { homePage } from './pages/home';
-import { placeholderPage } from './pages/placeholder';
 import { searchPage } from './pages/search';
+import { settingsPage } from './pages/settings';
+import { watchPage } from './pages/watch';
 import { fill, h } from './ui/dom';
 import { createSidebar } from './ui/sidebar';
 
@@ -18,9 +23,11 @@ const main = h('main', { class: 'main', 'data-zone': 'main' });
 const sidebar = createSidebar();
 const nav = createSpatialNav(() => router.back());
 let turn = 0;
+let cleanups: (() => void)[] = [];
 
 async function render(route: Route): Promise<void> {
   const current = ++turn;
+  cleanups.splice(0).forEach((run) => run());
   (document.activeElement as HTMLElement | null)?.blur();
   nav.reset();
   sidebar.setActive(route);
@@ -36,11 +43,16 @@ async function render(route: Route): Promise<void> {
     nav,
     ready: () => restore(false),
     reload: () => void render(route).then(() => restore(true)),
+    replace: (to) => router.replace(to),
+    back: () => router.back(),
+    onLeave: (cleanup) => cleanups.push(cleanup),
   };
   if (route.name === 'home') await homePage(ctx);
   else if (route.name === 'browse') await browsePage(ctx);
   else if (route.name === 'search') await searchPage(ctx);
-  else placeholderPage(ctx, () => router.back());
+  else if (route.name === 'detail') await detailPage(ctx);
+  else if (route.name === 'watch') await watchPage(ctx);
+  else settingsPage(ctx);
   restore(true);
 }
 

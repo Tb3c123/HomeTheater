@@ -16,7 +16,7 @@ const decode = (s: string): string => {
 };
 
 /** `#/watch/ten-phim/tap-1?server=0` → { name: 'watch', params, query } */
-export function parseHash(hash: string): Route {
+function parseHash(hash: string): Route {
   const [path = '', search = ''] = hash.replace(/^#\/?/, '').split('?');
   const [head, ...params] = path.split('/').filter(Boolean);
   const name = ROUTES.find((r) => r === head) ?? 'home';
@@ -37,12 +37,15 @@ export function createRouter(render: (route: Route) => void | Promise<void>) {
   const scrolls = new Map<number, number>();
   let index = 0;
   let turn = 0;
+  let here = '';
 
   async function apply(): Promise<void> {
     const saved: unknown = history.state?.idx;
     const isNew = typeof saved !== 'number';
     index = typeof saved === 'number' ? saved : index + 1;
-    if (isNew) history.replaceState({ idx: index }, '');
+    // `from` cho trang biết mục lịch sử ngay phía dưới là gì.
+    if (isNew) history.replaceState({ idx: index, from: here }, '');
+    here = location.hash;
     const current = ++turn;
     await render(parseHash(location.hash));
     if (current === turn) window.scrollTo(0, isNew ? 0 : (scrolls.get(index) ?? 0));
@@ -63,6 +66,11 @@ export function createRouter(render: (route: Route) => void | Promise<void>) {
     stop: () => window.removeEventListener('hashchange', onChange),
     navigate(to: string): void {
       location.hash = to;
+    },
+    replace(to: string): void {
+      history.replaceState(history.state, '', to);
+      scrolls.delete(index);
+      void apply();
     },
     /** Phím Back trên remote: lùi trong app, không thoát app khi mở thẳng trang con. */
     back(): void {

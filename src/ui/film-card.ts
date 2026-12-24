@@ -22,7 +22,7 @@ function poster(image: string, title: string): HTMLElement {
   return box;
 }
 
-export function card(data: CardData): HTMLAnchorElement {
+function card(data: CardData): HTMLAnchorElement {
   const frame = poster(data.image, data.title);
   const badges = data.badges.filter(Boolean).map((b) => h('span', { class: 'badge' }, b));
   if (badges.length) frame.append(h('div', { class: 'badges' }, ...badges));

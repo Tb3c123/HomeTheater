@@ -1,7 +1,7 @@
 import { dict, httpUrl, list, num, str } from '../core/safe';
 import type { CategoryGroup, EpisodeServer, FilmDetail, FilmItem, PaginatedFilms } from './types';
 
-export function toFilm(raw: unknown): FilmItem {
+function toFilm(raw: unknown): FilmItem {
   const m = dict(raw);
   return {
     slug: str(m.slug),

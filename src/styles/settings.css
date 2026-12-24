@@ -1,0 +1,49 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
+  margin-bottom: 12px;
+}
+
+.field-input {
+  padding: 10px 14px;
+}
+
+.status {
+  min-height: 1.5em;
+}
+
+.status-ok {
+  color: var(--ok);
+}
+
+.status-error {
+  color: var(--accent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.chips > * {
+  margin: 0 8px 8px 0;
+}
+
+.entries {
+  padding: 0;
+  list-style: none;
+}
+
+.entries li {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.entries span {
+  flex: 1;
+  min-width: 0;
+  margin-right: 12px;
+  word-break: break-all;
+}

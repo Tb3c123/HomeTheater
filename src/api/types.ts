@@ -17,6 +17,8 @@ export interface EpisodeItem {
   name: string;
   slug: string;
   embed: string;
+  /** URL .m3u8/.mp4 nếu nguồn có sẵn (NguonC hiện không có). */
+  directUrl?: string;
 }
 
 export interface EpisodeServer {

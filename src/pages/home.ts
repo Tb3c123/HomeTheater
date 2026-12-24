@@ -1,6 +1,7 @@
 import { getLatest, getList } from '../api/nguonc-client';
 import type { PaginatedFilms } from '../api/types';
 import { href } from '../core/router';
+import { getHistory, getWatchLater } from '../core/storage';
 import { h } from '../ui/dom';
 import { createFilmRow } from '../ui/film-row';
 import { emptyState, errorState } from '../ui/states';
@@ -21,7 +22,16 @@ export async function homePage({ view, ready, reload }: PageContext): Promise<vo
     ...def,
     row: createFilmRow(def.id, def.title, href('browse', [def.id])),
   }));
-  view.append(top, ...rows.map((r) => r.row.el));
+  const saved = [
+    { id: 'xem-tiep', title: 'Xem tiếp', films: getHistory(), more: '' },
+    { id: 'xem-sau', title: 'Xem sau', films: getWatchLater(), more: href('browse', ['xem-sau']) },
+  ].flatMap(({ id, title, films, more }) => {
+    if (!films.length) return [];
+    const row = createFilmRow(id, title, more);
+    row.setFilms(films.slice(0, 20));
+    return [row.el];
+  });
+  view.append(top, ...saved, ...rows.map((r) => r.row.el));
 
   const fillRow = async ({ id, load, row }: (typeof rows)[number]) => {
     let data: PaginatedFilms;

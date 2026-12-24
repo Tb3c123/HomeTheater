@@ -9,4 +9,9 @@ export interface PageContext {
   /** Báo nội dung đầu tiên đã có để đặt focus sớm. */
   ready: () => void;
   reload: () => void;
+  /** Đổi trang mà không thêm mục lịch sử. */
+  replace: (to: string) => void;
+  back: () => void;
+  /** Dọn tài nguyên khi rời trang. */
+  onLeave: (cleanup: () => void) => void;
 }

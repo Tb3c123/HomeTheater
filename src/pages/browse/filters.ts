@@ -1,7 +1,7 @@
-import { href } from '../core/router';
-import type { SpatialNav } from '../core/spatial-nav';
-import { button, h, link } from '../ui/dom';
-import { FILTERS, TABS } from './browse-options';
+import { href } from '../../core/router';
+import type { SpatialNav } from '../../core/spatial-nav';
+import { button, h, link } from '../../ui/dom';
+import { FILTERS, TABS } from './options';
 
 function chip(path: string[], label: string, active: boolean): HTMLAnchorElement {
   const el = link(href('browse', path), `chip:${path.join('/')}`, 'chip', label);

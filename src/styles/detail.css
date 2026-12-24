@@ -1,0 +1,75 @@
+.detail-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-top: 12px;
+}
+
+/* Ảnh nền mờ bằng opacity, không dùng blur (nặng cho TV). */
+.detail-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.detail-poster {
+  position: relative;
+  width: 220px;
+  margin: 16px 24px 16px 16px;
+}
+
+.detail-info {
+  position: relative;
+  flex: 1;
+  min-width: 260px;
+  padding: 0 16px 16px 0;
+}
+
+.detail-desc {
+  max-width: 70ch;
+}
+
+.detail-fact {
+  margin: 4px 0;
+  color: var(--dim);
+  font-size: var(--text-meta);
+}
+
+.server-tabs,
+.episodes,
+.detail-head .actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.server-tabs > *,
+.episodes > *,
+.detail-head .actions > * {
+  margin: 0 8px 8px 0;
+}
+
+.episode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 76px;
+}
+
+.episode.seen {
+  border-color: var(--ok);
+}
+
+.episode small {
+  color: var(--ok);
+  font-size: var(--text-meta);
+}
+
+.episode[class]:focus small {
+  color: var(--fg);
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Home Theater",
+  "short_name": "Home Theater",
+  "description": "Ứng dụng xem phim cho TV, máy tính và điện thoại.",
+  "lang": "vi",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

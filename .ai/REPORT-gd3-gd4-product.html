@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- report-meta: tpl=progress accent=#0d9488 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nghiệm thu sản phẩm GĐ3–GĐ4 — Home Theater</title>
+<style>
+:root{color-scheme:light dark;--a:#0d9488;--track:light-dark(#e5e7eb,#30343c);--bg:light-dark(#f5f7f8,#101216);--panel:light-dark(#fff,#1a1d23);--fg:light-dark(#16191f,#e9ebef);--dim:light-dark(#59616e,#a0a8b4)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:20px 14px 32px;display:grid;gap:12px}
+h1{font-size:1.35rem;line-height:1.25;margin:0}h2{font-size:1rem;margin:0 0 8px}p{margin:4px 0}.dim{color:var(--dim)}
+section,header{background:var(--panel);border-radius:10px;padding:14px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cmp div{border:1px solid var(--track);border-radius:10px;padding:10px;overflow-wrap:anywhere}
+.cmp div+div{border:2px solid var(--a)}.cmp b{display:block;font-size:1.25rem}
+.row{display:grid;grid-template-columns:7rem minmax(0,1fr) 3rem;gap:8px;align-items:center;margin:7px 0}
+.row div{height:10px;background:var(--track);border-radius:4px}.row i{display:block;height:100%;width:var(--v);background:var(--a);border-radius:4px}.row b{text-align:right}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:540px){.shots{grid-template-columns:1fr}}
+.shot{border:1px solid var(--track);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:.82rem}
+.shot b{display:block;margin-bottom:4px}
+.shot a{display:block;color:var(--a);text-decoration:none;line-height:1.55}
+ul{margin:0;padding-left:20px}.ok{color:var(--a);font-weight:700}
+</style>
+</head>
+<body><main>
+<header><h1>Home Theater GĐ3–GĐ4: Nghiệm thu hoàn chỉnh với API thật &amp; 12 ảnh 3 viewport</h1>
+<p class="dim">14/14 unit test pass · 3/3 viewport pass (0 lỗi JS) · src/pages đã tách &le; 10 tệp/thư mục.</p></header>
+<section><h2>Kiểm thử &amp; Cấu trúc</h2><div class="cmp">
+<div>Unit test &amp; Build<b>14/14 pass</b><code>tsc --noEmit</code> &amp; <code>vite build</code> đạt</div>
+<div>Cấu trúc thư mục<b>&le; 10 tệp/thư mục</b><code>src/pages/</code>: 5 tệp + 4 thư mục con; max 140 dòng/tệp</div>
+</div></section>
+<section><h2>E2E &amp; API thật <code>phim.nguonc.com</code> theo viewport</h2>
+<div class="row"><span>TV 1920×1080</span><div><i style="--v:100%"></i></div><b>PASS</b></div>
+<div class="row"><span>Desktop 1280×720</span><div><i style="--v:100%"></i></div><b>PASS</b></div>
+<div class="row"><span>Mobile 390×844</span><div><i style="--v:100%"></i></div><b>PASS</b></div>
+<p>Đã kiểm tra trực tiếp trên bản build với dữ liệu thật từ <code>phim.nguonc.com/api</code> (33.939 phim, slug <code>moi-tinh-cong-so</code>) qua 4 màn hình: Home (50 thẻ), Detail, Watch, Settings — ghi nhận <b>0 lỗi JS</b>.</p>
+</section>
+<section><h2>Ảnh chụp sản phẩm thật (<code>.ai/screenshots/</code>)</h2>
+<div class="shots">
+<div class="shot"><b>TV 1920×1080</b><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/tv-home.png">tv-home.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/tv-detail.png">tv-detail.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/tv-watch.png">tv-watch.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/tv-settings.png">tv-settings.png</a></div>
+<div class="shot"><b>Desktop 1280×720</b><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/desktop-home.png">desktop-home.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/desktop-detail.png">desktop-detail.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/desktop-watch.png">desktop-watch.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/desktop-settings.png">desktop-settings.png</a></div>
+<div class="shot"><b>Mobile 390×844</b><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/mobile-home.png">mobile-home.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/mobile-detail.png">mobile-detail.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/mobile-watch.png">mobile-watch.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/mobile-settings.png">mobile-settings.png</a></div>
+</div>
+</section>
+<section><h2>Kanboard &amp; Ghi chú</h2>
+<p>Kanboard project #8: task #160 (GĐ3) và #161 (GĐ4) đã cập nhật <b>Done</b> kèm đường dẫn ảnh &amp; báo cáo. Cảnh báo build chunk <code>hls.js</code> 587 kB (lazy-load chỉ tải khi trình duyệt không hỗ trợ HLS native).</p>
+</section>
+</main></body></html>

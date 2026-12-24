@@ -11,7 +11,8 @@ async function getJson(path: string, query: Record<string, string | number> = {}
   const params = Object.entries(query)
     .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
     .join('&');
-  const url = getSettings().baseUrl.replace(/\/+$/, '') + path + (params ? `?${params}` : '');
+  const { proxyUrl, baseUrl } = getSettings();
+  const url = (proxyUrl.trim() || baseUrl).replace(/\/+$/, '') + path + (params ? `?${params}` : '');
   const hit = cache.get(url);
   if (hit !== undefined) return hit;
 

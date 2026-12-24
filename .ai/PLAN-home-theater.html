@@ -1,139 +1,113 @@
-<!-- report-meta: tpl=decision accent=#e11d48 -->
 <!doctype html>
+<!-- report-meta: tpl=stages accent=#0d9488 -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kế hoạch Home Theater — Khởi tạo &amp; SPEC TV-First</title>
+<title>Kế hoạch triển khai Home Theater MVP 0.1.0</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f8f6f7,#0c0e12);--card:light-dark(#fff,#14171f);--in:light-dark(#f2eef0,#1c202b);--line:light-dark(#e4d9de,#2a2f3d);--fg:light-dark(#19171a,#eceef2);--dim:light-dark(#615a60,#949ba8);--acc:#e11d48;--ok:light-dark(#0b7a4b,#4cc26b);--warn:light-dark(#b45309,#f59e0b);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0f1216);--card:light-dark(#fff,#171b22);--in:light-dark(#eef2f4,#1e242d);--on:light-dark(#d8ece9,#153230);--line:light-dark(#d8e0e5,#2c3440);--fg:light-dark(#15191e,#edf1f5);--dim:light-dark(#56616e,#96a2b0);--acc:#0d9488;--ok:light-dark(#0b7a4b,#4ade9a);--now:light-dark(#0d9488,#2dd4bf);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:14px/1.55 Inter,system-ui,sans-serif}
-main{max-width:52rem;margin:0 auto;display:grid;gap:14px}
-.head{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:16px}
-.kicker{font:600 .68rem var(--mono);color:var(--acc);letter-spacing:.08em;text-transform:uppercase}
-h1{font-size:1.3rem;margin:4px 0 6px;line-height:1.3}
-h2{font-size:1rem;margin:0 0 8px}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:14px/1.55 Inter,system-ui,sans-serif}
+main{max-width:48rem;margin:0 auto;padding:16px;display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+main>*{min-width:0}
+h1{font-size:1.22rem;line-height:1.35;margin:6px 0 4px;letter-spacing:-.01em}
+h2{font-size:.98rem;margin:0 0 6px}
 p{margin:0}.dim{color:var(--dim)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
-.warn{border-left:4px solid var(--warn);background:light-dark(#fffbeb,#1f1a12)}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media (max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
-.kpi{background:var(--in);border-radius:10px;padding:10px}
-.kpi span{display:block;font:500 .68rem var(--mono);color:var(--dim)}
-.kpi b{font:700 1.05rem var(--mono)}
-.opt{border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--in);display:grid;gap:5px}
-.opt.rec{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
-.tag{display:inline-block;width:fit-content;font:600 .66rem var(--mono);padding:2px 7px;border-radius:99px;background:var(--acc);color:#fff}
-.tag.g{background:var(--ok)}.tag.w{background:var(--warn)}
-table{width:100%;border-collapse:collapse;font-size:.86rem}
-th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-th{background:var(--in);font:600 .75rem var(--mono);color:var(--dim)}
-code{font-family:var(--mono);font-size:.84em;background:var(--in);padding:1px 4px;border-radius:4px}
-svg{width:100%;height:auto;display:block;border-radius:10px}
-ul{margin:0;padding-left:18px;display:grid;gap:4px}
-.small{font-size:.8rem;color:var(--dim)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--acc);border-radius:99px;color:var(--acc);font:600 .72rem/1.5 var(--mono)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nums div{padding:9px 10px;background:var(--in);border:1px solid var(--line);border-radius:9px}
+.nums span{display:block;color:var(--dim);font:500 .7rem/1.3 var(--mono)}
+.nums b{font:700 1.05rem/1.4 var(--mono)}
+.tbl{width:100%;border-collapse:collapse;font-size:.83rem}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{background:var(--in);color:var(--dim);font:600 .72rem var(--mono)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--in);border:1px solid var(--line);border-radius:9px}
+.seg button{flex:1 1 70px;padding:6px 4px;border:0;border-radius:6px;background:none;color:var(--dim);font:600 .76rem/1.4 var(--mono);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--acc)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps[hidden]{display:none}
+.steps li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:2px 10px;padding:9px 11px;background:var(--in);border:1px solid var(--line);border-radius:9px}
+.steps svg{width:18px;height:18px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8}
+.steps small{grid-column:2;color:var(--dim);font-size:.8rem}
+code{font-family:var(--mono);font-size:.82em;background:var(--card);padding:1px 4px;border-radius:4px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.now{color:var(--now)}.todo{color:var(--dim)}
+details{background:var(--in);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+summary{cursor:pointer;font-weight:600;font-size:.88rem}
 </style>
 </head>
-<body><main>
-<header class="head">
-  <span class="kicker">Plan · Home Theater · Decision · 23/12/2026</span>
-  <h1>Home Theater — Khởi tạo &amp; SPEC kỹ thuật (TV-First)</h1>
-  <p class="dim">App xem phim đa nền tảng lấy <b>TV 10-foot UI</b> làm trọng tâm, dùng kho metadata <code>phim.nguonc.com/api</code>, siêu nhẹ, tải nhanh và tách rõ <code>PlayerAdapter</code> sau khi khảo sát thật cơ chế phát phim.</p>
+<body>
+<main>
+<header>
+  <span class="tag">Kế hoạch MVP 0.1.0 · Đã chốt thiết kế</span>
+  <h1>Home Theater: 4 giai đoạn dựng Static PWA TV-First với Vanilla TS + Vite</h1>
+  <p class="dim">Chốt sau 2 vòng phỏng vấn kiến trúc: siêu nhẹ cho TV RAM 1–2GB, kết hợp NguonC (Embed + mở ngoài) và Direct HLS/NAS, đóng gói Docker Nginx Alpine.</p>
 </header>
 
-<section class="card warn">
-  <h2>⚠ Phát hiện kỹ thuật quan trọng từ API thực tế</h2>
-  <p>API <code>phim.nguonc.com/api</code> rất sạch (8 endpoint GET JSON, không cần key, <b>33.929 phim</b>, ảnh WebP, mã TMDB/IMDb). Tuy nhiên ở chi tiết phim:</p>
-  <ul>
-    <li>Tập phim chỉ trả trường <code>embed</code> (ví dụ <code>https://embed15.streamc.xyz/embed.php?hash=...</code>), <b>không trả link <code>.m3u8</code> hay <code>.mp4</code> trực tiếp</b>.</li>
-    <li>Khi kiểm tra header bằng <code>HEAD</code>, máy chủ embed trả <code>HTTP/2 403</code>, <code>server: cloudflare</code>, <code>x-frame-options: SAMEORIGIN</code>, <code>referrer-policy: same-origin</code>. <i>(Chúng ta không vượt Cloudflare hay anti-bot gate.)</i></li>
-    <li><b>Hệ quả với quảng cáo &amp; nút điều khiển TV:</b> do <i>Same-Origin Policy</i> của trình duyệt, app không thể đọc DOM/thời gian phát, tự chặn quảng cáo bên trong iframe chéo miền, hoặc điều khiển Play/Pause/Seek trực tiếp trong player nhúng.</li>
-  </ul>
-</section>
-
-<div class="grid3">
-  <div class="kpi"><span>Kho dữ liệu NguonC</span><b>33.929 phim</b></div>
-  <div class="kpi"><span>API Endpoint</span><b>8 GET · 0 key</b></div>
-  <div class="kpi"><span>Thư mục dự án dự kiến</span><b>HomeTheater</b></div>
+<div class="nums">
+  <div><span>Stack chính</span><b>Vanilla TS</b></div>
+  <div><span>Màn hình MVP</span><b>5 màn hình</b></div>
+  <div><span>Giới hạn mã</span><b class="now">&le; 150 dòng/tệp</b></div>
 </div>
 
-<section class="card">
-  <h2>Mockup bố cục TV 10-foot UI (D-pad Focus)</h2>
-  <svg viewBox="0 0 800 340" role="img" aria-label="Mockup giao diện TV 10-foot Home Theater">
-    <rect width="800" height="340" rx="14" fill="#0d0f14"/>
-    <rect x="0" y="0" width="84" height="340" fill="#131722"/>
-    <circle cx="42" cy="42" r="14" fill="#e11d48"/>
-    <polygon points="39,36 39,48 49,42" fill="#fff"/>
-    <rect x="20" y="84" width="44" height="10" rx="5" fill="#e11d48"/>
-    <rect x="24" y="114" width="36" height="8" rx="4" fill="#3a4254"/>
-    <rect x="24" y="142" width="36" height="8" rx="4" fill="#3a4254"/>
-    <rect x="24" y="170" width="36" height="8" rx="4" fill="#3a4254"/>
-    <rect x="24" y="198" width="36" height="8" rx="4" fill="#3a4254"/>
-    <rect x="108" y="24" width="668" height="128" rx="12" fill="#1a1f2d" stroke="#2c3346"/>
-    <rect x="108" y="24" width="668" height="128" rx="12" fill="url(#hero)" opacity=".75"/>
-    <defs><linearGradient id="hero" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e11d48" stop-opacity=".35"/><stop offset="1" stop-color="#0d0f14" stop-opacity="0"/></linearGradient></defs>
-    <text x="132" y="64" fill="#f8fafc" font-size="22" font-weight="700" font-family="system-ui,sans-serif">Home Theater · Nổi bật 2026</text>
-    <text x="132" y="88" fill="#cbd5e1" font-size="12" font-family="system-ui,sans-serif">HD · Vietsub · Điều hướng hoàn toàn bằng D-pad / Remote TV</text>
-    <rect x="132" y="106" width="118" height="30" rx="8" fill="#e11d48"/>
-    <text x="155" y="125" fill="#fff" font-size="12" font-weight="600" font-family="system-ui,sans-serif">▶ Xem ngay</text>
-    <rect x="262" y="106" width="108" height="30" rx="8" fill="#252c3e" stroke="#475569"/>
-    <text x="282" y="125" fill="#e2e8f0" font-size="12" font-family="system-ui,sans-serif">+ Xem sau</text>
-    <text x="108" y="182" fill="#e2e8f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">Mới cập nhật (focus viền hồng dễ thấy từ xa 3m)</text>
-    <rect x="108" y="196" width="120" height="118" rx="10" fill="#1e2433" stroke="#e11d48" stroke-width="3"/>
-    <rect x="242" y="200" width="120" height="110" rx="10" fill="#181d29" stroke="#2a3142"/>
-    <rect x="376" y="200" width="120" height="110" rx="10" fill="#181d29" stroke="#2a3142"/>
-    <rect x="510" y="200" width="120" height="110" rx="10" fill="#181d29" stroke="#2a3142"/>
-    <rect x="644" y="200" width="120" height="110" rx="10" fill="#181d29" stroke="#2a3142"/>
-    <text x="122" y="298" fill="#f8fafc" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Đang chọn (OK)</text>
-    <text x="256" y="294" fill="#94a3b8" font-size="10" font-family="system-ui,sans-serif">Tập 22 · Vietsub</text>
-    <text x="390" y="294" fill="#94a3b8" font-size="10" font-family="system-ui,sans-serif">Phim lẻ · HD</text>
-    <text x="524" y="294" fill="#94a3b8" font-size="10" font-family="system-ui,sans-serif">TV Shows</text>
-    <text x="658" y="294" fill="#94a3b8" font-size="10" font-family="system-ui,sans-serif">Hoạt hình</text>
-  </svg>
-  <p class="small">Giao diện chuẩn 10-foot: safe margin 5%, font tối thiểu 18–20px trên TV 1080p, ảnh WebP lazy-load, không hiệu ứng nặng để mượt trên TV RAM 1–2GB.</p>
-</section>
+<table class="tbl">
+  <tr><th>Quyết định</th><th>Phương án đã chốt</th></tr>
+  <tr><td><b>Nguồn phát</b></td><td>Kết hợp NguonC (<code>EmbedFrameAdapter</code> + nút mở ngoài) &amp; <code>DirectHlsAdapter</code> (<code>hls.js</code>, nhập URL <code>.m3u8/.mp4</code> + catalog JSON/M3U từ NAS).</td></tr>
+  <tr><td><b>Frontend</b></td><td>Vanilla TypeScript + Vite (không Rust WASM/framework nặng để mở nhanh trên TV yếu).</td></tr>
+  <tr><td><b>CORS &amp; Lưu trữ</b></td><td>Static PWA lưu cục bộ (<code>localStorage</code>/IndexedDB); gọi thẳng API NguonC + cho phép đổi Proxy URL trong Cài đặt &amp; kèm mẫu <code>nginx.conf</code>.</td></tr>
+  <tr><td><b>Tìm kiếm TV</b></td><td>Ô nhập chuẩn + bàn phím ảo on-screen tùy chọn + lịch sử từ khóa tìm gần đây.</td></tr>
+  <tr><td><b>Đóng gói</b></td><td>Vite <code>dist/</code> chuẩn PWA (<code>manifest</code> + Service Worker) + <code>Dockerfile</code> Nginx Alpine (&lt; 20MB).</td></tr>
+</table>
 
-<section class="card">
-  <h2>Kiến trúc phát phim &amp; 3 phương án xử lý <code>PlayerAdapter</code></h2>
-  <div class="grid2">
-    <div class="opt rec">
-      <span class="tag">KHUYÊN DÙNG · TV MƯỢT</span>
-      <b>Phương án 1: Kiến trúc Adapter kép (Embed + Direct HLS)</b>
-      <p class="small">Dùng NguonC cho catalog/search/metadata + lịch sử xem. Lớp phát tách thành <code>PlayerAdapter</code>: <code>EmbedFrameAdapter</code> (thanh ngoài: Tập trước/sau, Đổi server, Toàn màn hình, Back) và <code>DirectHlsAdapter</code> (<code>hls.js</code>/native HLS cho nguồn phim hợp lệ/NAS của anh → full D-pad &amp; nút Skip Intro/Next).</p>
-    </div>
-    <div class="opt">
-      <span class="tag w">CHỈ HỢP WEB/DESKTOP</span>
-      <b>Phương án 2: Thuần Embed NguonC</b>
-      <p class="small">Chỉ mở khung <code>embed</code> / tab ngoài. Làm nhanh nhưng trên Smart TV sẽ gặp hạn chế Cloudflare <code>403/SAMEORIGIN</code>, bẫy focus D-pad và không điều khiển được quảng cáo bên trong player gốc.</p>
-    </div>
-  </div>
-</section>
+<div>
+  <h2>Lộ trình triển khai 4 giai đoạn</h2>
+  <div class="seg" role="group" aria-label="Chọn giai đoạn"></div>
+</div>
 
-<section class="card">
-  <h2>Công nghệ nhẹ &amp; lộ trình các giai đoạn (Timeline)</h2>
-  <table>
-    <tr><th>Lớp</th><th>Đề xuất nhẹ &amp; tương thích TV</th><th>Lý do</th></tr>
-    <tr><td><b>Frontend</b></td><td>Preact/React + Vite + TypeScript (bundle nhỏ, CSS token thuần, không UI lib nặng)</td><td>Tải nhanh trên TV yếu, dễ kiểm soát focus D-pad bằng spatial navigation.</td></tr>
-    <tr><td><b>Đóng gói đa nền tảng</b></td><td>PWA chuẩn TV (chạy ngay trên web/desktop/mobile) → sau đó Capacitor/WebView Android TV hoặc Tizen/webOS</td><td>Một codebase dùng chung, không phình bộ cài.</td></tr>
-    <tr><td><b>Cache &amp; State</b></td><td>In-memory LRU + <code>localStorage</code>/IndexedDB (tiến độ xem, yêu thích, bộ lọc)</td><td>Không cần backend nặng ở MVP, mở app lên hình ngay.</td></tr>
-  </table>
-  <svg viewBox="0 0 800 92" role="img" aria-label="Lộ trình 4 giai đoạn Home Theater">
-    <line x1="60" y1="36" x2="740" y2="36" stroke="#3a4254" stroke-width="3"/>
-    <circle cx="90" cy="36" r="11" fill="#e11d48"/><text x="90" y="64" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600" font-family="system-ui,sans-serif">GĐ1 · Khởi tạo</text><text x="90" y="79" text-anchor="middle" fill="#8e95a3" font-size="9" font-family="monospace">Repo + SPEC + KB</text>
-    <circle cx="290" cy="36" r="11" fill="#64748b"/><text x="290" y="64" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600" font-family="system-ui,sans-serif">GĐ2 · Catalog TV</text><text x="290" y="79" text-anchor="middle" fill="#8e95a3" font-size="9" font-family="monospace">API + D-pad + Cache</text>
-    <circle cx="510" cy="36" r="11" fill="#64748b"/><text x="510" y="64" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600" font-family="system-ui,sans-serif">GĐ3 · Player &amp; Ads UX</text><text x="510" y="79" text-anchor="middle" fill="#8e95a3" font-size="9" font-family="monospace">Adapter + Ngoại vi</text>
-    <circle cx="710" cy="36" r="11" fill="#64748b"/><text x="710" y="64" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600" font-family="system-ui,sans-serif">GĐ4 · Kiểm thử TV</text><text x="710" y="79" text-anchor="middle" fill="#8e95a3" font-size="9" font-family="monospace">Mobile/TV/Web + Report</text>
-  </svg>
-</section>
+<ol class="steps" data-name="GĐ 1 · Nền tảng">
+  <li data-s="ok">Khởi tạo Vite + TypeScript + Design Tokens<small>Xong (commit <code>120b794</code>): strict TS, CSS tokens Theater Dark, safe margin 5%.</small></li>
+  <li data-s="ok">Xây ApiClient NguonC + Parser Catalog NAS<small>Xong: 8 endpoint NguonC + LRU cache; cấu hình <code>baseUrl</code> proxy; parser <code>.json</code>/<code>.m3u</code>.</small></li>
+  <li data-s="ok">Xây Store cục bộ (Xem sau, Lịch sử, Cài đặt)<small>Xong: <code>localStorage</code> lưu Xem sau, tiến độ, từ khóa, URL Proxy &amp; nguồn NAS.</small></li>
+</ol>
 
-<section class="card">
-  <h2>Hành động khi anh duyệt kế hoạch (Phiên đầu: Khởi tạo + SPEC/PLAN)</h2>
-  <ul>
-    <li>Tạo thư mục dự án <code>/mnt/disk1/Workspace/HomeTheater</code> (<code>git init</code>, <code>AGENTS.md</code>, <code>docs/SPEC.md</code>, <code>DESIGN.md</code> theo hướng 10-foot UI, <code>docs/API-NOTES.md</code> ghi rõ ràng buộc <code>embed</code>/<code>SAMEORIGIN</code>).</li>
-    <li>Tạo bảng <b>Kanboard</b> mới riêng cho <code>HomeTheater</code> và gắn thẻ GĐ1–GĐ4.</li>
-    <li>Kiểm tra <code>get_cli_budget</code> hiện tại (<code>claude</code> 5h <code>5%</code>, <code>agy</code> 5h <code>22.7%</code>, <code>codex</code> free) rồi để agent trong dự án mới tự cân đối đội hình <b>Bàn tròn (Lean Crew)</b> theo từng mảng công việc.</li>
-  </ul>
-</section>
-</main></body></html>
+<ol class="steps" data-name="GĐ 2 · TV UI &amp; D-pad">
+  <li data-s="ok">Bộ điều hướng D-pad (Spatial Navigation)<small>Xong (commit <code>7725968</code>): Up/Down/Left/Right, Enter/OK, Back/Esc, nhớ focus &amp; scroll.</small></li>
+  <li data-s="ok">Sidebar gọn &amp; Trang chủ TV 10-foot<small>Xong: Hero banner + hàng phim ngang WebP lazy-load, skeleton, fallback lỗi ảnh.</small></li>
+  <li data-s="ok">Màn hình Duyệt &amp; Lọc đa chiều<small>Xong: lọc danh mục, thể loại, quốc gia, năm, ngôn ngữ + phân trang + Xem sau/NAS.</small></li>
+  <li data-s="ok">Màn hình Tìm kiếm tối ưu Remote TV<small>Xong: debounce, ô input + bàn phím ảo QWERTY D-pad + lịch sử từ khóa.</small></li>
+</ol>
+
+<ol class="steps" data-name="GĐ 3 · Chi tiết &amp; Player">
+  <li data-s="now">Màn hình Chi tiết phim<small>Tiếp theo: Backdrop/poster WebP, metadata TMDB/IMDb, nút Xem ngay / Xem sau, chọn server &amp; tập.</small></li>
+  <li data-s="todo">EmbedFrameAdapter (nguồn NguonC)<small>Thanh điều khiển ngoại vi ngoài iframe: Tập trước/sau, Đổi server, Toàn màn hình, Mở tab ngoài khi bị chặn <code>SAMEORIGIN</code>.</small></li>
+  <li data-s="todo">DirectHlsAdapter (nguồn NAS / .m3u8 / .mp4)<small>Tích hợp <code>hls.js</code> + native HLS, điều khiển Play/Pause/Seek bằng D-pad, lưu vị trí xem &amp; nút Tập tiếp theo.</small></li>
+</ol>
+
+<ol class="steps" data-name="GĐ 4 · PWA &amp; Verify">
+  <li data-s="todo">PWA Manifest &amp; Service Worker nhẹ<small>Cache app shell offline-first, giữ API &amp; stream đi mạng trực tiếp, icon chuẩn TV/Desktop/Mobile.</small></li>
+  <li data-s="todo">Dockerfile Nginx Alpine &amp; nginx.conf mẫu<small>Multi-stage build Node → Nginx Alpine (&lt; 20MB), kèm block <code>location /api/</code> comment sẵn để bật proxy nếu TV chặn CORS.</small></li>
+  <li data-s="todo">Audit &le; 150 dòng/tệp, Kiểm thử &amp; Báo cáo<small>Kiểm tra typecheck, build, test D-pad &amp; trình phát, viết <code>.ai/REPORT-mvp.html</code> trước khi bàn giao.</small></li>
+</ol>
+
+<details>
+  <summary>Cấu trúc mã nguồn dự kiến (chia module gọn &le; 150 dòng/tệp)</summary>
+  <p class="dim" style="margin-top:6px">
+    <code>src/core/</code> (router, spatial-nav, storage, lru-cache) ·
+    <code>src/api/</code> (nguonc-client, nas-catalog, types) ·
+    <code>src/player/</code> (adapter-iface, embed-adapter, hls-adapter, player-bar) ·
+    <code>src/pages/</code> (home, browse, search, detail, watch, settings) ·
+    <code>src/ui/</code> (sidebar, card, row, virtual-kbd, modal).
+  </p>
+</details>
+</main>
+<script>
+const ICON={ok:["Xong",'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'],now:["Sẵn sàng",'<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.6" stroke-linecap="round"/>'],todo:["Kế hoạch",'<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>']};
+document.querySelectorAll(".steps li").forEach(li=>{const[n,p]=ICON[li.dataset.s];li.insertAdjacentHTML("afterbegin",`<svg class="${li.dataset.s}" viewBox="0 0 24 24" role="img" aria-label="${n}">${p}</svg>`);const t=document.createElement("span");while(li.childNodes[1]&&li.childNodes[1].nodeName!=="SMALL")t.append(li.childNodes[1]);li.firstChild.after(t);});
+const lists=[...document.querySelectorAll(".steps")],seg=document.querySelector(".seg");
+const show=i=>lists.forEach((l,k)=>{l.hidden=k!==i;seg.children[k].setAttribute("aria-pressed",k===i);});
+lists.forEach((l,i)=>{const b=document.createElement("button");b.type="button";b.textContent=l.dataset.name;b.onclick=()=>show(i);seg.append(b);});
+show(0);
+</script>
+</body>
+</html>

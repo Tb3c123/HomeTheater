@@ -1,12 +1,12 @@
-import { fetchNasCatalog } from '../api/nas-catalog';
-import { href } from '../core/router';
-import { getHistory, getSettings, getWatchLater } from '../core/storage';
-import { h, link } from '../ui/dom';
-import { filmCard, nasCard } from '../ui/film-card';
-import { emptyState, errorState, grid, pager, skeletonCards } from '../ui/states';
-import { filterBar } from './browse-filters';
-import { resolveView } from './browse-options';
-import type { PageContext } from './context';
+import { fetchNasCatalog } from '../../api/nas-catalog';
+import { href } from '../../core/router';
+import { getHistory, getSettings, getWatchLater } from '../../core/storage';
+import { h, link } from '../../ui/dom';
+import { filmCard, nasCard } from '../../ui/film-card';
+import { emptyState, errorState, grid, pager, skeletonCards } from '../../ui/states';
+import { filterBar } from './filters';
+import { resolveView } from './options';
+import type { PageContext } from '../context';
 
 const NAS_PAGE = 30;
 
