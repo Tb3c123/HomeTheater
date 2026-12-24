@@ -17,10 +17,10 @@ section,header{background:var(--panel);border-radius:10px;padding:14px}
 .row{display:grid;grid-template-columns:7rem minmax(0,1fr) 3rem;gap:8px;align-items:center;margin:7px 0}
 .row div{height:10px;background:var(--track);border-radius:4px}.row i{display:block;height:100%;width:var(--v);background:var(--a);border-radius:4px}.row b{text-align:right}
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media (max-width:540px){.shots{grid-template-columns:1fr}}
-.shot{border:1px solid var(--track);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:.82rem}
-.shot b{display:block;margin-bottom:4px}
-.shot a{display:block;color:var(--a);text-decoration:none;line-height:1.55}
+@media (max-width:540px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+figure{margin:0;border:1px solid var(--track);border-radius:8px;overflow:hidden;background:var(--bg)}
+figure img{display:block;width:100%;height:110px;object-fit:cover;object-position:top}
+figcaption{padding:4px 7px;font-size:.76rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ul{margin:0;padding-left:20px}.ok{color:var(--a);font-weight:700}
 </style>
 </head>
@@ -39,9 +39,12 @@ ul{margin:0;padding-left:20px}.ok{color:var(--a);font-weight:700}
 </section>
 <section><h2>Ảnh chụp sản phẩm thật (<code>.ai/screenshots/</code>)</h2>
 <div class="shots">
-<div class="shot"><b>TV 1920×1080</b><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/tv-home.png">tv-home.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/tv-detail.png">tv-detail.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/tv-watch.png">tv-watch.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/tv-settings.png">tv-settings.png</a></div>
-<div class="shot"><b>Desktop 1280×720</b><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/desktop-home.png">desktop-home.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/desktop-detail.png">desktop-detail.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/desktop-watch.png">desktop-watch.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/desktop-settings.png">desktop-settings.png</a></div>
-<div class="shot"><b>Mobile 390×844</b><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/mobile-home.png">mobile-home.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/mobile-detail.png">mobile-detail.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/mobile-watch.png">mobile-watch.png</a><a href="file:///mnt/disk1/Workspace/HomeTheater/.ai/screenshots/mobile-settings.png">mobile-settings.png</a></div>
+<figure><img src="screenshots/tv-home.png" alt="TV 1080p Trang chủ"><figcaption>TV 1080p · Trang chủ</figcaption></figure>
+<figure><img src="screenshots/tv-detail.png" alt="TV 1080p Chi tiết"><figcaption>TV 1080p · Chi tiết</figcaption></figure>
+<figure><img src="screenshots/tv-watch.png" alt="TV 1080p Xem phim"><figcaption>TV 1080p · Trình phát</figcaption></figure>
+<figure><img src="screenshots/tv-settings.png" alt="TV 1080p Cài đặt"><figcaption>TV 1080p · Cài đặt</figcaption></figure>
+<figure><img src="screenshots/desktop-home.png" alt="Desktop 720p Trang chủ"><figcaption>Desktop 720p · Trang chủ</figcaption></figure>
+<figure><img src="screenshots/mobile-home.png" alt="Mobile 390x844 Trang chủ"><figcaption>Mobile · Trang chủ</figcaption></figure>
 </div>
 </section>
 <section><h2>Kanboard &amp; Ghi chú</h2>
