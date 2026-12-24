@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Báo cáo: chuyển nguồn phim sang KKPhim (API)</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0 auto;max-width:48rem;padding:14px;font:14px/1.55 system-ui,sans-serif}
+h1{font-size:1.2rem}h2{font-size:1rem;border-bottom:1px solid #8886;padding-bottom:4px}
+code{font-family:ui-monospace,monospace;font-size:.85em}
+</style></head><body>
+<h1>Chuyển nguồn phim sang KKPhim — phần Backend/API (24/12/2026)</h1>
+<h2>Đã làm</h2>
+<ul>
+<li>Mới <code>src/api/kkphim-mapper.ts</code>; thêm <code>m3u8</code> vào <code>EpisodeItem</code>.</li>
+<li><code>nguonc-client.ts</code> gọi endpoint KKPhim, giữ tên hàm export.</li>
+<li><code>storage.ts</code>: mặc định <code>https://phimapi.com</code>, tự chuyển địa chỉ NguonC cũ.</li>
+<li><code>watch/source.ts</code>: phát thẳng <code>m3u8</code> (ngoài danh sách việc, thiếu nó thì vẫn chạy iframe).</li>
+<li><code>nginx.conf</code>: proxy <code>/api/</code> sang KKPhim.</li>
+<li><code>browse/options.ts</code>: Hài → <code>hai-huoc</code>, Viễn tưởng → <code>vien-tuong</code>, Mỹ → <code>au-my</code>;
+bỏ Lãng mạn (không tồn tại), Gây cấn (chỉ 3 phim); thêm Võ thuật, Thần thoại.</li>
+</ul>
+<h2>Đã kiểm tra</h2>
+<ul>
+<li><code>npx tsc --noEmit &amp;&amp; npm run build</code>: đạt.</li>
+<li>Gọi API thật qua client: mới cập nhật, danh sách, thể loại, quốc gia, năm, ngôn ngữ, tìm kiếm, chi tiết đều có dữ liệu.</li>
+<li>Mọi tệp sửa/tạo ≤ 150 dòng.</li>
+</ul>
+<h2>Chưa làm / lưu ý</h2>
+<ul>
+<li>Chưa chạy <code>npm test</code>. Dự đoán <code>storage.test.ts</code> (còn chờ URL cũ) và <code>player.test.ts</code> (dữ liệu giả dạng NguonC) sẽ lỗi, QA cần cập nhật cùng <code>mapper.test.ts</code>.</li>
+<li>Chưa build lại Docker, chưa thử phát trên TV/trình duyệt. Chưa commit.</li>
+<li>Endpoint "mới cập nhật" không trả mô tả, chất lượng, tập: hero và hàng "Mới cập nhật" sẽ ít thông tin hơn.</li>
+<li><code>AGENTS.md</code>, <code>docs/API-NOTES.md</code>, <code>CHANGELOG.md</code> chưa cập nhật nguồn mới. <code>nguonc-mapper.ts</code> giữ lại cho test cũ.</li>
+</ul>
+</body></html>

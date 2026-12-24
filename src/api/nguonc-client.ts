@@ -1,10 +1,11 @@
 import { LruCache } from '../core/lru-cache';
 import { dict } from '../core/safe';
 import { getSettings } from '../core/storage';
-import { toDetail, toPage } from './nguonc-mapper';
+import { toDetail, toPage } from './kkphim-mapper';
 import type { FilmDetail, PaginatedFilms } from './types';
 
 const TIMEOUT_MS = 12000;
+const PAGE_SIZE = 12;
 const cache = new LruCache<unknown>();
 
 async function getJson(path: string, query: Record<string, string | number> = {}): Promise<unknown> {
@@ -30,27 +31,31 @@ async function getJson(path: string, query: Record<string, string | number> = {}
   } finally {
     clearTimeout(timer);
   }
-  if (dict(body).status !== 'success') throw new Error('Không tìm thấy nội dung yêu cầu.');
+  // KKPhim trả `status: true` hoặc `"success"` tùy endpoint.
+  const { status } = dict(body);
+  if (status !== true && status !== 'success') throw new Error('Không tìm thấy nội dung yêu cầu.');
   cache.set(url, body);
   return body;
 }
 
 const seg = encodeURIComponent;
-const films = async (path: string, page: number): Promise<PaginatedFilms> =>
-  toPage(await getJson(`/films${path}`, { page }));
+const films = async (path: string, page: number, query = {}): Promise<PaginatedFilms> =>
+  toPage(await getJson(`/v1/api${path}`, { ...query, page, limit: PAGE_SIZE }));
 
-export const getLatest = (page = 1) => films('/phim-moi-cap-nhat', page);
+export const getLatest = async (page = 1): Promise<PaginatedFilms> =>
+  toPage(await getJson('/danh-sach/phim-moi-cap-nhat', { page }));
+
 export const getList = (slug: string, page = 1) => films(`/danh-sach/${seg(slug)}`, page);
 export const getByGenre = (slug: string, page = 1) => films(`/the-loai/${seg(slug)}`, page);
 export const getByCountry = (slug: string, page = 1) => films(`/quoc-gia/${seg(slug)}`, page);
-export const getByYear = (year: number | string, page = 1) =>
-  films(`/nam-phat-hanh/${seg(year)}`, page);
-export const getByLanguage = (slug: string, page = 1) => films(`/ngon-ngu/${seg(slug)}`, page);
+export const getByYear = (year: number | string, page = 1) => films(`/nam/${seg(year)}`, page);
+/** KKPhim xếp ngôn ngữ vào danh sách `phim-vietsub`, `phim-thuyet-minh`, `phim-long-tieng`. */
+export const getByLanguage = (slug: string, page = 1) => getList(`phim-${slug}`, page);
 
-export const searchFilms = async (keyword: string, page = 1): Promise<PaginatedFilms> =>
-  toPage(await getJson('/films/search', { keyword: keyword.trim(), page }));
+export const searchFilms = (keyword: string, page = 1) =>
+  films('/tim-kiem', page, { keyword: keyword.trim() });
 
 export const getFilm = async (slug: string): Promise<FilmDetail> =>
-  toDetail(await getJson(`/film/${seg(slug)}`));
+  toDetail(await getJson(`/phim/${seg(slug)}`));
 
 export const clearApiCache = () => cache.clear();

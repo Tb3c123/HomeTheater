@@ -23,7 +23,7 @@ export class EmbedFrameAdapter implements PlayerAdapter {
     const note = h(
       'p',
       { class: 'player-note' },
-      'Khung trống hoặc báo lỗi? Máy chủ có thể chặn nhúng — chọn “Mở player ngoài”.',
+      'Khung trống hoặc báo lỗi? Máy chủ có thể chặn nhúng — thử đổi server.',
     );
     this.el = h('div', { class: 'player-embed' }, frame, note);
     container.append(this.el);

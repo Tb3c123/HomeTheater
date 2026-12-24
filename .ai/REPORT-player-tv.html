@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Báo cáo: Player TV trong app (Mảng 2)</title>
+<style>:root{color-scheme:light dark}body{margin:0 auto;max-width:48rem;padding:14px;font:14px/1.55 system-ui,sans-serif}
+h1{font-size:1.2rem}h2{font-size:1rem;border-bottom:1px solid #8886;padding-bottom:4px}code{font-family:ui-monospace,monospace;font-size:.85em}</style></head><body>
+<h1>Player TV nội bộ — Mảng 2 (24/12/2026)</h1>
+<h2>Đã làm</h2>
+<ul>
+<li>Bỏ nút “Mở player ngoài”; sửa ghi chú iframe và <code>docs/SPEC.md</code>.</li>
+<li>Seekbar (<code>watch/seekbar.ts</code>): Trái/Phải ±10s có thông báo, OK phát/dừng, bấm chuột để tua tới vị trí.</li>
+<li>OK khi thanh đang ẩn: phát/dừng và hiện thanh.</li>
+<li>Đếm ngược 5s sang tập kế (<code>watch/autonext.ts</code>); Hủy/Back/rời trang đều dọn timer.</li>
+<li>Lỗi phát: tự sang server chưa thử, đúng tập, có luồng trực tiếp (danh sách đã thử nằm ở <code>tried=</code> trên URL).
+Hết server thì hiện lỗi, focus vào “Thử lại” (bắt đầu lại từ server đầu).</li>
+<li>Kiểu mới tách sang <code>styles/watch-player.css</code>.</li>
+</ul>
+<h2>Đã kiểm tra</h2>
+<ul>
+<li><code>tsc --noEmit</code> và <code>npm run build</code>: đạt (Vite cảnh báo chunk hls.js &gt; 500 kB).</li>
+<li>Chromium headless, máy chủ giả, phím thật qua DevTools: fallback, tua, phát/dừng, ẩn thanh, đếm ngược, Hủy, tự chuyển tập, mọi server lỗi.</li>
+<li><code>npm test</code>: 13 đạt, 3 lỗi. 3 lỗi này đã có trước khi sửa: fixture và địa chỉ mặc định trong test còn theo NguonC (Mảng 1).</li>
+</ul>
+<h2>Chưa kiểm tra / giới hạn</h2>
+<ul>
+<li>Thử bằng tệp âm thanh giả, chưa thử luồng m3u8 thật qua hls.js, chưa thử trên TV.</li>
+<li>Luồng treo (đệm mãi, không báo lỗi) không kích hoạt fallback.</li>
+<li>Chưa commit/push.</li>
+</ul>
+</body></html>

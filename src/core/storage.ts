@@ -2,12 +2,14 @@ import type { AppSettings, FilmItem, WatchProgress } from '../api/types';
 import { dict, httpUrl, isDict, list, str } from './safe';
 
 const PREFIX = 'ht:';
+/** Địa chỉ mặc định cũ (NguonC), tự chuyển sang nguồn mới. */
+const LEGACY_BASE_URL = 'https://phim.nguonc.com/api';
 const MAX_SEARCH = 12;
 const MAX_FILMS = 100;
 const MAX_PROGRESS = 200;
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  baseUrl: 'https://phim.nguonc.com/api',
+  baseUrl: 'https://phimapi.com',
   proxyUrl: '',
   nasCatalogUrl: '',
   directUrls: {},
@@ -76,8 +78,10 @@ export const clearSearchHistory = () => write('searchHistory', []);
 export function getSettings(): AppSettings {
   const s = dict(read('settings'));
   const direct = Object.entries(dict(s.directUrls)).filter(([, url]) => httpUrl(url));
+  const base = httpUrl(s.baseUrl);
+  const legacy = base.replace(/\/+$/, '') === LEGACY_BASE_URL;
   return {
-    baseUrl: httpUrl(s.baseUrl) || DEFAULT_SETTINGS.baseUrl,
+    baseUrl: (!legacy && base) || DEFAULT_SETTINGS.baseUrl,
     proxyUrl: str(s.proxyUrl),
     nasCatalogUrl: str(s.nasCatalogUrl),
     directUrls: Object.fromEntries(direct) as Record<string, string>,

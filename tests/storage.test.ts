@@ -2,7 +2,7 @@ import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addHistory, addSearchHistory, addWatchLater, clearHistory, clearSearchHistory,
-  getHistory, getProgress, getSearchHistory, getSettings, getWatchLater, removeWatchLater,
+  DEFAULT_SETTINGS, getHistory, getProgress, getSearchHistory, getSettings, getWatchLater, removeWatchLater,
   saveProgress, saveSettings,
 } from '../src/core/storage';
 
@@ -39,9 +39,15 @@ test('search history trims, deduplicates case-insensitively, and clears', () => 
 });
 
 test('settings apply defaults and reject unsafe URLs', () => {
+  assert.equal(DEFAULT_SETTINGS.baseUrl, 'https://phimapi.com');
   assert.equal(getSettings().virtualKeyboard, true);
   saveSettings({ baseUrl: 'javascript:alert(1)', directUrls: { ok: 'https://media.test/a.mp4', bad: 'file:///x' } });
   const settings = getSettings();
-  assert.equal(settings.baseUrl, 'https://phim.nguonc.com/api');
+  assert.equal(settings.baseUrl, 'https://phimapi.com');
   assert.deepEqual(settings.directUrls, { ok: 'https://media.test/a.mp4' });
+});
+
+test('settings migrate the legacy NguonC base URL to KKPhim', () => {
+  data.set('ht:settings', JSON.stringify({ baseUrl: 'https://phim.nguonc.com/api' }));
+  assert.equal(getSettings().baseUrl, 'https://phimapi.com');
 });

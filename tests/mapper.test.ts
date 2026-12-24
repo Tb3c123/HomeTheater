@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { toDetail as toKkDetail, toPage as toKkPage } from '../src/api/kkphim-mapper';
 import { toDetail, toPage } from '../src/api/nguonc-mapper';
 import { parseCatalog } from '../src/api/nas-catalog';
 
@@ -13,6 +14,20 @@ test('NguonC mapper uses WebP and safely maps pagination, categories and episode
     episodes: [{ server_name: 'S1', items: [{ name: '1', slug: 'ep', embed: 'javascript:x' }] }] } });
   assert.deepEqual(detail.categories[0], { name: 'Genre', items: ['Drama'] });
   assert.equal(detail.episodes[0]?.items[0]?.embed, '');
+});
+
+test('KKPhim mapper maps direct HLS, image orientation, CDN and episode labels', () => {
+  const page = toKkPage({ data: { APP_DOMAIN_CDN_IMAGE: 'https://phimimg.com/',
+    items: [{ slug: 'movie', poster_url: 'poster.webp', thumb_url: 'thumb.webp' }],
+    pagination: { currentPage: 2, totalPages: 4, totalItems: 40 } } });
+  assert.deepEqual([page.page, page.totalPages, page.totalItems], [2, 4, 40]);
+  assert.equal(page.items[0]?.thumb, 'https://phimimg.com/poster.webp');
+  assert.equal(page.items[0]?.poster, 'https://phimimg.com/thumb.webp');
+  const detail = toKkDetail({ movie: { slug: 'movie', name: 'Film' }, episodes: [
+    { server_name: 'KK', server_data: [{ name: 'Tập 1', slug: 'tap-1', link_m3u8: 'https://media.test/1.m3u8' }] },
+  ] });
+  assert.equal(detail.episodes[0]?.items[0]?.name, '1');
+  assert.equal(detail.episodes[0]?.items[0]?.m3u8, 'https://media.test/1.m3u8');
 });
 
 test('NAS JSON catalog resolves relative URLs and drops invalid entries', () => {

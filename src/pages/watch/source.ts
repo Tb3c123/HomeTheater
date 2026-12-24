@@ -1,6 +1,6 @@
 import { fetchNasCatalog } from '../../api/nas-catalog';
 import { getFilm } from '../../api/nguonc-client';
-import type { EpisodeItem, FilmItem } from '../../api/types';
+import type { EpisodeItem, EpisodeServer, FilmItem } from '../../api/types';
 import { resumeEpisode, serverIndex, toFilmItem } from '../../core/episodes';
 import { href, type Route } from '../../core/router';
 import { httpUrl } from '../../core/safe';
@@ -18,9 +18,33 @@ export interface WatchSource {
   prev?: string;
   next?: string;
   otherServer?: { label: string; to: string };
+  /** Server dự phòng chưa thử, có cùng tập và có luồng phát trực tiếp. */
+  fallback?: string;
+  /** Đã thử dự phòng: nút Thử lại quay về server đầu tiên. */
+  retry?: string;
 }
 
 const isMedia = (url: string) => !!url && /\.(m3u8|mp4)$/i.test(new URL(url).pathname);
+
+function directUrl(slug: string, episode: EpisodeItem): string {
+  const override = getSettings().directUrls[`${slug}/${episode.slug}`];
+  const own = httpUrl(episode.directUrl) || httpUrl(override);
+  return own || episode.m3u8 || (isMedia(episode.embed) ? episode.embed : '');
+}
+
+/** Danh sách server đã thử nằm trên URL (`tried=0,1`) nên không cần giữ trạng thái. */
+function findFallback(slug: string, servers: EpisodeServer[], s: number, ep: EpisodeItem, tried: number[]) {
+  const used = [...tried, s];
+  for (let step = 1; step < servers.length; step++) {
+    const n = (s + step) % servers.length;
+    const list = servers[n]!.items;
+    // Chỉ nhận đúng tập (không đoán theo thứ tự) để không nhảy nhầm tập.
+    const same = list.find((e) => e.slug === ep.slug) ?? list.find((e) => e.name === ep.name);
+    if (used.includes(n) || !same || !directUrl(slug, same)) continue;
+    return href('watch', [slug, same.slug], { server: String(n), tried: used.join(',') });
+  }
+  return undefined;
+}
 
 async function nasSource(route: Route): Promise<WatchSource> {
   const url = httpUrl(route.query.get('u') ?? route.query.get('url'));
@@ -61,10 +85,6 @@ export async function loadSource(route: Route): Promise<WatchSource> {
   const to = (ep: EpisodeItem | undefined, server = s) =>
     ep ? href('watch', [slug, ep.slug], { server: String(server) }) : undefined;
 
-  const directUrls = getSettings().directUrls;
-  const own = httpUrl(episode.directUrl) || httpUrl(directUrls[`${slug}/${episode.slug}`]);
-  const direct = own || (isMedia(episode.embed) ? episode.embed : '');
-
   let otherServer: WatchSource['otherServer'];
   for (let step = 1; step < servers.length && !otherServer; step++) {
     const n = (s + step) % servers.length;
@@ -73,16 +93,20 @@ export async function loadSource(route: Route): Promise<WatchSource> {
     const link = to(same, n);
     if (link) otherServer = { label: servers[n]!.name || `Server ${n + 1}`, to: link };
   }
+  const tried = (route.query.get('tried') ?? '').split(',').filter(Boolean).map(Number);
+  const first = tried[0];
   return {
     slug,
     episodeSlug: episode.slug,
     title: `${film.name} · Tập ${episode.name}`,
     film: toFilmItem(film),
-    direct,
+    direct: directUrl(slug, episode),
     embed: episode.embed,
     detail: href('detail', [slug], { server: String(s) }),
     prev: to(items[at - 1]),
     next: to(items[at + 1]),
     otherServer,
+    fallback: findFallback(slug, servers, s, episode, tried),
+    retry: first === undefined ? undefined : to(episode, first),
   };
 }

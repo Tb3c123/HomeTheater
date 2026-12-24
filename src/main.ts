@@ -5,6 +5,7 @@ import './styles/cards.css';
 import './styles/pages.css';
 import './styles/detail.css';
 import './styles/watch.css';
+import './styles/watch-player.css';
 import './styles/settings.css';
 import { bindAndroidBack } from './core/capacitor-back';
 import { createRouter, type Route } from './core/router';

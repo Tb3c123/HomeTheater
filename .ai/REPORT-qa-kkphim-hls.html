@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- report-meta: tpl=scorecard accent=#d97706 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA KKPhim và Direct HLS</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f8,#101319);--card:light-dark(#fff,#191e27);--ink:light-dark(#18212b,#edf2f7);--muted:light-dark(#526071,#a9b4c2);--line:light-dark(#d9dee6,#303847);--accent:#d97706;--ok:#16834b;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px}h1{font-size:1.65rem;line-height:1.2;margin:.4rem 0}h2{font-size:1.05rem;margin:0 0 8px}.tag{color:var(--accent);font-size:.8rem;font-weight:700}p{margin:8px 0}.lead{font-size:1.1rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.state{font-weight:700;color:var(--ok)}.blocked{font-weight:700;color:var(--bad)}.muted{color:var(--muted)}code{overflow-wrap:anywhere}footer{font-size:.85rem;color:var(--muted);margin-top:14px}@media(max-width:500px){main{padding:16px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<span class="tag">QA · Home Theater · 24/12/2026</span>
+<h1>Unit test và build đạt; player thật chưa phát được manifest KKPhim</h1>
+<p class="lead">18/18 unit test pass, TypeScript sạch, production build thành công. Chromium tìm được phim và manifest thật; khi mở route trên bản build, player báo lỗi nguồn và không còn thẻ video tại thời điểm chụp.</p>
+<section class="grid">
+<div class="card"><h2>Unit test</h2><p class="state">18 pass · 0 fail</p><p class="muted">Test mapper KKPhim, base URL/migration, và fixture player server_data + link_m3u8.</p></div>
+<div class="card"><h2>TypeScript</h2><p class="state">npx tsc --noEmit · exit 0</p></div>
+<div class="card"><h2>Production build</h2><p class="state">npm run build · exit 0</p><p class="muted">Cảnh báo chunk HLS 587.49 kB lớn hơn ngưỡng 500 kB.</p></div>
+<div class="card"><h2>Audit</h2><p class="state">Đạt</p><p class="muted">src/tests: 0 file quá 150 dòng; thư mục lớn nhất dưới src có 9 file.</p></div>
+</section>
+<section class="card"><h2>Kiểm thử Chromium 1920×1080</h2><p class="blocked">Không đạt: ứng dụng chuyển sang trạng thái lỗi phát.</p><p>Phim <code>hanh-tinh-cat-phan-ba</code>, tập <code>full</code>. KKPhim trả <code>link_m3u8</code>; GET manifest master và playlist con đều trả HTTP 200 qua kiểm tra mạng. Nhưng route bản build hiển thị “Không phát được nguồn này”, <code>&lt;video&gt;</code> bị adapter tháo sau callback lỗi. Không ghi nhận exception JS ở trang; không tìm thấy nút “Mở player ngoài”.</p><p>Ảnh chụp trạng thái lỗi: <code>.ai/screenshots/tv-watch-hls.png</code>. Ảnh xác nhận layout TV và lỗi hiện tại, không chứng minh phát thành công.</p></section>
+<footer>Việc còn lại để nghiệm thu: tìm nguyên nhân HLS fatal trong Chromium, sau đó chạy lại để thấy video và xác nhận tải manifest từ chính ứng dụng.</footer>
+</main></body></html>

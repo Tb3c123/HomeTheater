@@ -7,8 +7,8 @@ Xây dựng ứng dụng xem phim đa nền tảng **nhẹ, mở nhanh, đẹp v
 - **Nền tảng ưu tiên:** PWA chuẩn TV trước (1 codebase nhẹ chạy trên trình duyệt TV, Desktop, Mobile; về sau có thể bọc WebView cho Android TV / Tizen / webOS).
 - **Nguồn dữ liệu:** `https://phim.nguonc.com/api` (8 endpoint GET JSON, không cần API key, hỗ trợ WebP, TMDB/IMDb).
 - **Kiến trúc phát phim (`PlayerAdapter` kép):**
-  - `EmbedFrameAdapter`: dùng cho URL `embed` từ NguonC. Thanh công cụ nằm **bên ngoài** iframe (Tập trước/sau, Đổi server, Toàn màn hình, Quay lại danh sách tập, Mở player ngoài nếu embed chặn iframe chéo miền).
-  - `DirectHlsAdapter`: dùng cho nguồn `.m3u8`/`.mp4` hợp lệ (ví dụ media trên NAS/server riêng của chủ sở hữu). Hỗ trợ đầy đủ D-pad Play/Pause/Seek, lưu vị trí xem, tự chuyển tập tiếp theo và nút Skip Intro/Next Episode.
+  - `EmbedFrameAdapter`: dùng cho URL `embed` từ NguonC. Thanh công cụ nằm **bên ngoài** iframe (Tập trước/sau, Đổi server, Toàn màn hình, Quay lại danh sách tập; không mở trình duyệt ngoài).
+  - `DirectHlsAdapter`: dùng cho nguồn `.m3u8`/`.mp4` hợp lệ (ví dụ media trên NAS/server riêng của chủ sở hữu). Hỗ trợ đầy đủ D-pad Play/Pause/Seek, lưu vị trí xem, tự chuyển tập tiếp theo (đếm ngược 5s), tự đổi server dự phòng khi lỗi và nút Skip Intro/Next Episode.
 
 ## 3. Tính năng cốt lõi MVP (dự kiến)
 1. **Trang chủ TV:** Banner nổi bật + các hàng phim ngang (*Mới cập nhật, Phim bộ, Phim lẻ, TV Shows, Hoạt hình*).

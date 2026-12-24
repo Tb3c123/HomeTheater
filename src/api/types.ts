@@ -17,7 +17,9 @@ export interface EpisodeItem {
   name: string;
   slug: string;
   embed: string;
-  /** URL .m3u8/.mp4 nếu nguồn có sẵn (NguonC hiện không có). */
+  /** Luồng HLS do nguồn phim trả (KKPhim `link_m3u8`). */
+  m3u8?: string;
+  /** URL .m3u8/.mp4 ghi đè, ưu tiên hơn `m3u8`. */
   directUrl?: string;
 }
 

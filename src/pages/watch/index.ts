@@ -5,8 +5,10 @@ import { DirectHlsAdapter } from '../../player/hls-adapter';
 import { button, fill, h } from '../../ui/dom';
 import { errorState } from '../../ui/states';
 import type { PageContext } from '../context';
+import { createAutoNext } from './autonext';
 import { controls } from './controls';
 import { createOverlay } from './overlay';
+import { createSeekbar } from './seekbar';
 import { loadSource, type WatchSource } from './source';
 
 export async function watchPage(ctx: PageContext): Promise<void> {
@@ -21,7 +23,9 @@ export async function watchPage(ctx: PageContext): Promise<void> {
   view.append(root);
 
   let source: WatchSource | undefined;
+  let switching = 0;
   const leave = () => {
+    window.clearTimeout(switching);
     if (document.fullscreenElement) void document.exitFullscreen();
     const to = source?.detail ?? '';
     const from: unknown = history.state?.from;
@@ -47,31 +51,58 @@ export async function watchPage(ctx: PageContext): Promise<void> {
   let player: PlayerAdapter | undefined;
   let hls: DirectHlsAdapter | undefined;
   let playBtn: HTMLButtonElement | undefined;
+  let seekbar: ReturnType<typeof createSeekbar> | undefined;
+  const autoNext = createAutoNext({
+    root,
+    nav,
+    go: () => replace(src.next!),
+    onCancel: () => overlay.show(true),
+  });
   const fail = (message: string) => {
+    autoNext.close();
     player?.destroy();
     player = undefined;
-    fill(stage, errorState(new Error(message), reload, 'w:retry'));
-    overlay.show(true);
+    const to = src.fallback;
+    if (to) {
+      fill(stage, h('p', { class: 'watch-notice', role: 'status' }, 'Đang thử server dự phòng...'));
+      switching = window.setTimeout(() => replace(to), 1200);
+      return;
+    }
+    const retry = src.retry;
+    fill(stage, errorState(new Error(message), retry ? () => replace(retry) : reload, 'w:retry'));
+    seekbar?.el.remove();
+    overlay.show();
+    nav.focus(stage.querySelector<HTMLElement>('[data-key="w:retry"]'));
   };
   if (src.direct) {
-    player = hls = new DirectHlsAdapter({
+    const video = (player = hls = new DirectHlsAdapter({
       url: src.direct,
       slug: src.slug,
       episodeSlug: src.episodeSlug,
       onState: (playing) => {
+        if (playing) autoNext.close();
         if (playBtn) playBtn.textContent = playing ? '❚❚ Dừng' : '▶ Phát';
       },
-      onEnded: () => (src.next ? replace(src.next) : overlay.show(true)),
+      onTime: (time, duration) => seekbar?.update(time, duration),
+      onEnded: () => (src.next ? autoNext.show() : overlay.show(true)),
       onError: fail,
-    });
+    }));
+    seekbar = createSeekbar(video);
+    bar.insertBefore(seekbar.el, buttons);
+    root.append(seekbar.toast);
   } else if (src.embed) player = new EmbedFrameAdapter(src.embed);
 
-  const made = controls(src, hls, { back: backBtn, go: replace });
+  const seek = (sec: number) => seekbar?.seek(sec);
+  const made = controls(src, hls, { back: backBtn, go: replace, seek });
   playBtn = made.play;
   buttons.textContent = '';
   buttons.append(...made.all);
 
-  const overlay = createOverlay(root, bar, nav);
+  const overlay = createOverlay(root, bar, nav, {
+    // Hết player (đang đổi server/màn hình lỗi) thì phím đi thẳng tới nút đang focus.
+    modal: () => autoNext.isOpen() || !player,
+    onOk: () => hls?.toggle(),
+  });
   // Back: đóng thanh điều khiển trước, nhấn tiếp mới rời trang.
   const onBack = () => {
     if (overlay.hidden() || !player) return leave();
@@ -80,6 +111,9 @@ export async function watchPage(ctx: PageContext): Promise<void> {
   };
   nav.pushBack(onBack);
   onLeave(() => {
+    window.clearTimeout(switching);
+    autoNext.close();
+    seekbar?.destroy();
     overlay.destroy();
     player?.destroy();
   });

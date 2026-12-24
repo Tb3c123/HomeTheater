@@ -1,5 +1,5 @@
 import type { DirectHlsAdapter } from '../../player/hls-adapter';
-import { button, h } from '../../ui/dom';
+import { button } from '../../ui/dom';
 import type { WatchSource } from './source';
 
 /** Nút vừa dùng được focus lại sau khi chuyển tập/server. */
@@ -8,6 +8,7 @@ let lastKey = '';
 interface Actions {
   back: HTMLButtonElement;
   go: (to: string) => void;
+  seek: (sec: number) => void;
 }
 
 function toggleFullscreen(): void {
@@ -24,26 +25,9 @@ export function controls(src: WatchSource, hls: DirectHlsAdapter | undefined, ac
       actions.go(to);
     });
   };
-  const play = hls
-    ? button('▶ Phát', 'w:play', () => (hls.paused ? hls.play() : hls.pause()))
-    : undefined;
+  const play = hls ? button('▶ Phát', 'w:play', () => hls.toggle()) : undefined;
   const seek = (label: string, sec: number) =>
-    hls ? button(label, `w:seek${sec}`, () => hls.seekBy(sec)) : undefined;
-  const external =
-    !hls && src.embed
-      ? h(
-          'a',
-          {
-            class: 'btn',
-            href: src.embed,
-            target: '_blank',
-            rel: 'noopener noreferrer',
-            'data-focusable': 'true',
-            'data-key': 'w:external',
-          },
-          'Mở player ngoài ↗',
-        )
-      : undefined;
+    hls ? button(label, `w:seek${sec}`, () => actions.seek(sec)) : undefined;
   const server = src.otherServer;
 
   const all = [
@@ -56,12 +40,10 @@ export function controls(src: WatchSource, hls: DirectHlsAdapter | undefined, ac
     seek('30s »', 30),
     step('Tập tiếp theo ⏭', 'w:next', src.next),
     server && step(`Đổi server: ${server.label}`, 'w:server', server.to),
-    external,
     button('⛶ Toàn màn hình', 'w:full', toggleFullscreen),
-  ].filter((el): el is HTMLButtonElement | HTMLAnchorElement => !!el);
+  ].filter((el): el is HTMLButtonElement => !!el);
 
-  const first =
-    all.find((el) => el.dataset.key === lastKey) ?? play ?? external ?? actions.back;
+  const first = all.find((el) => el.dataset.key === lastKey) ?? play ?? actions.back;
   actions.back.removeAttribute('data-autofocus');
   first.setAttribute('data-autofocus', '');
   return { all, play };

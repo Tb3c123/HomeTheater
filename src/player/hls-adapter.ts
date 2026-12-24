@@ -13,6 +13,7 @@ export interface HlsOptions {
   episodeSlug: string;
   onState: (playing: boolean) => void;
   onEnded: () => void;
+  onTime: (time: number, duration: number) => void;
   onError: (message: string) => void;
 }
 
@@ -21,14 +22,18 @@ export class DirectHlsAdapter implements PlayerAdapter {
   private hls: Hls | null = null;
   private restored = false;
   private dead = false;
+  private failed = false;
   private savedAt = 0;
 
   constructor(private opts: HlsOptions) {}
 
   mount(container: HTMLElement): void {
     const v = this.video;
+    const report = () => this.opts.onTime(v.currentTime, v.duration);
     v.addEventListener('loadedmetadata', () => this.restore());
+    for (const name of ['loadedmetadata', 'durationchange', 'seeking']) v.addEventListener(name, report);
     v.addEventListener('timeupdate', () => {
+      report();
       if (Date.now() - this.savedAt >= SAVE_MS) this.save();
     });
     v.addEventListener('play', () => this.opts.onState(true));
@@ -40,38 +45,46 @@ export class DirectHlsAdapter implements PlayerAdapter {
       this.save();
       this.opts.onEnded();
     });
-    v.addEventListener('error', () => this.fail());
-    v.addEventListener('click', () => (v.paused ? this.play() : this.pause()));
+    v.addEventListener('click', () => this.toggle());
     window.addEventListener('pagehide', this.save);
     container.append(v);
     void this.load();
   }
 
-  /** Ưu tiên HLS/MP4 có sẵn của trình duyệt; chỉ tải hls.js khi trình duyệt không đọc được m3u8. */
+  /** Ưu tiên hls.js (MSE) cho .m3u8; chỉ dùng native HLS khi trình duyệt không có MSE (Safari/iOS). */
   private async load(): Promise<void> {
     const { url } = this.opts;
     const isHls = new URL(url).pathname.toLowerCase().endsWith('.m3u8');
-    if (isHls && !this.video.canPlayType('application/vnd.apple.mpegurl')) {
+    if (isHls) {
       try {
         const { default: HlsLib } = await import('hls.js');
         if (this.dead) return;
-        if (!HlsLib.isSupported()) return this.fail();
-        this.hls = new HlsLib();
-        this.hls.on(HlsLib.Events.ERROR, (_, data) => {
-          if (data.fatal) this.fail();
-        });
-        this.hls.loadSource(url);
-        this.hls.attachMedia(this.video);
+        if (HlsLib.isSupported()) {
+          this.hls = new HlsLib();
+          this.hls.on(HlsLib.Events.ERROR, (_, data) => {
+            if (data.fatal) this.fail(data.details);
+          });
+          this.hls.on(HlsLib.Events.MANIFEST_PARSED, () => this.play());
+          this.hls.loadSource(url);
+          this.hls.attachMedia(this.video);
+          return;
+        }
       } catch {
-        return this.fail();
+        return this.fail('hls-import');
       }
-    } else this.video.src = url;
+      if (!this.video.canPlayType('application/vnd.apple.mpegurl')) return this.fail('no-hls-support');
+    }
+    this.video.addEventListener('error', () => this.fail(this.video.error ? `video:${this.video.error.code}` : 'video:error'));
+    this.video.src = url;
     this.play();
   }
 
-  private fail(): void {
-    if (this.dead) return;
-    this.opts.onError('Không phát được nguồn này. Kiểm tra địa chỉ, mạng, CORS hoặc đổi server.');
+  private fail(detail?: string): void {
+    // `<video>` và hls.js có thể cùng báo lỗi: chỉ chuyển tiếp một lần.
+    if (this.dead || this.failed) return;
+    this.failed = true;
+    const msg = 'Không phát được nguồn này. Kiểm tra địa chỉ, mạng, CORS hoặc đổi server.';
+    this.opts.onError(detail ? `${msg} (${detail})` : msg);
   }
 
   private restore(): void {
@@ -99,14 +112,21 @@ export class DirectHlsAdapter implements PlayerAdapter {
     this.video.pause();
   }
 
+  toggle(): void {
+    if (this.video.paused) this.play();
+    else this.pause();
+  }
+
+  /** `ratio` 0..1 so với tổng thời lượng. */
+  seekTo(ratio: number): void {
+    const { duration } = this.video;
+    if (Number.isFinite(duration)) this.video.currentTime = Math.min(1, Math.max(0, ratio)) * duration;
+  }
+
   seekBy(sec: number): void {
     const { currentTime, duration } = this.video;
     const max = Number.isFinite(duration) ? duration : Infinity;
     this.video.currentTime = Math.min(max, Math.max(0, currentTime + sec));
-  }
-
-  get paused(): boolean {
-    return this.video.paused;
   }
 
   destroy(): void {

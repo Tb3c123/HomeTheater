@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- report-meta: tpl=before_after accent=#d97706 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phát hành Docker NAS (8089), Git Push &amp; GitHub Actions 2 APK</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#111114);--card:light-dark(#fff,#191a1f);--in:light-dark(#f5f1e8,#22242c);--line:light-dark(#e5dec9,#30333d);--fg:light-dark(#1b1915,#edeff2);--dim:light-dark(#645d50,#9ca3af);--a:#d97706;--ok:light-dark(#15803d,#4ade80);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:14px/1.55 system-ui,sans-serif}
+main{max-width:48rem;margin:0 auto;display:grid;gap:12px}
+section,header{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+h1{font-size:1.22rem;line-height:1.3;margin:4px 0}
+h2{font-size:.98rem;margin:0 0 8px}
+p{margin:4px 0}.dim{color:var(--dim)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--in);border:1px solid var(--a);color:var(--a);font:600 .72rem var(--mono)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.cmp{grid-template-columns:1fr}}
+.cmp div{padding:10px;border-radius:10px;background:var(--in);border:1px solid var(--line)}
+.cmp .new{border-color:var(--a)}
+.cmp b{display:block;font-size:1.08rem;margin:2px 0}
+ul{margin:0;padding-left:18px;display:grid;gap:4px}
+code{font-family:var(--mono);font-size:.82em;background:var(--in);padding:1px 4px;border-radius:4px}
+.ok{color:var(--ok);font-weight:700}
+</style>
+</head>
+<body><main>
+<header>
+  <span class="tag">Hoàn tất triển khai · 24/12/2026</span>
+  <h1>Home Theater đã chạy Docker (8089), push GitHub &amp; kích hoạt build 2 APK</h1>
+  <p class="dim">Đã gửi yêu cầu tạo domain Cloudflare Tunnel (<code>theater.hyfamily.online</code>) sang <code>[HomeNas] Dept-NasOps</code>.</p>
+</header>
+
+<section>
+  <h2>Trước &amp; Sau</h2>
+  <div class="cmp">
+    <div><span>Trước</span><b>Chỉ có code local</b>Chưa có remote Git, chưa chạy Docker, chưa có APK Android</div>
+    <div class="new"><span>Sau</span><b>Chạy NAS + GitHub + 2 APK</b>Docker <code>:8089</code> Up · Repo private · 2 job APK riêng biệt</div>
+  </div>
+</section>
+
+<section>
+  <h2>Chi tiết đã hoàn thành</h2>
+  <ul>
+    <li><span class="ok">Docker NAS:</span> Bật <code>location /api/</code> proxy trong <code>nginx.conf</code>, build <code>home-theater:0.1.0</code> (<b>30.2MB</b>), chạy container <code>home-theater</code> cổng <code>8089:80</code>; kiểm tra <code>/</code> và <code>/api/</code> trả 200 OK.</li>
+    <li><span class="ok">GitHub Repo:</span> Tự tạo repo private <code>https://github.com/Tb3c123/HomeTheater.git</code> và <code>git push -u origin main</code> (commit <code>badc1fd</code>).</li>
+    <li><span class="ok">2 APK tách biệt:</span> Cấu hình Capacitor Android với 2 flavor (<code>mobile</code>: <code>com.hometheater.mobile</code>; <code>tv</code>: <code>com.hometheater.tv</code> + <code>LEANBACK_LAUNCHER</code> + khóa ngang) và nút Back phần cứng; workflow <code>build-apk.yml</code> đang chạy (<code>runs/51496674848</code>).</li>
+    <li><span class="ok">Dept-NasOps:</span> Đã nhắn sang <code>[HomeNas] Dept-NasOps</code> (Marcus) — đang chờ bạn duyệt tạo <code>theater.hyfamily.online</code> trỏ về cổng <code>8089</code>.</li>
+  </ul>
+</section>
+</main></body></html>

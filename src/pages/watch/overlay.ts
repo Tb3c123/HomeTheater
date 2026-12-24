@@ -4,7 +4,12 @@ const IDLE_MS = 4000;
 const BACK_KEYS = ['Escape', 'Backspace', 'GoBack', 'BrowserBack'];
 
 /** Ẩn/hiện thanh điều khiển và giữ focus không lọt vào iframe. Trả về hàm dọn dẹp. */
-export function createOverlay(root: HTMLElement, bar: HTMLElement, nav: SpatialNav) {
+export function createOverlay(
+  root: HTMLElement,
+  bar: HTMLElement,
+  nav: SpatialNav,
+  opts: { modal: () => boolean; onOk: () => void },
+) {
   let timer = 0;
   let steal = 0;
   let last: HTMLElement | null = null;
@@ -14,7 +19,7 @@ export function createOverlay(root: HTMLElement, bar: HTMLElement, nav: SpatialN
   function arm(): void {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      if (!bar.contains(document.activeElement)) root.classList.add('bar-off');
+      if (!opts.modal() && !bar.contains(document.activeElement)) root.classList.add('bar-off');
     }, IDLE_MS);
   }
 
@@ -33,10 +38,13 @@ export function createOverlay(root: HTMLElement, bar: HTMLElement, nav: SpatialN
   // Phím đầu tiên khi thanh đang ẩn chỉ dùng để gọi thanh, không bấm nhầm nút.
   const onKey = (e: KeyboardEvent) => {
     const back = BACK_KEYS.includes(e.key) || e.keyCode === 461 || e.keyCode === 10009;
-    if (back) return;
+    // Hộp chuyển tập hoặc màn hình lỗi đang mở thì để phím đi thẳng tới nút trong đó.
+    if (back || opts.modal()) return;
     if (hidden() || !root.contains(document.activeElement)) {
       e.preventDefault();
       e.stopPropagation();
+      // OK/Enter trên video: phát/dừng ngay, đồng thời gọi thanh điều khiển.
+      if (e.key === 'Enter' && !e.repeat) opts.onOk();
       show(true);
     } else arm();
   };
