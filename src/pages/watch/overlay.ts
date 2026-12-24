@@ -3,10 +3,10 @@ import type { SpatialNav } from '../../core/spatial-nav';
 const IDLE_MS = 4000;
 const BACK_KEYS = ['Escape', 'Backspace', 'GoBack', 'BrowserBack'];
 
-/** Ẩn/hiện thanh điều khiển và giữ focus không lọt vào iframe. Trả về hàm dọn dẹp. */
+/** Ẩn/hiện HUD (vùng trên và thanh đáy) và giữ focus không lọt vào iframe. Trả về hàm dọn dẹp. */
 export function createOverlay(
   root: HTMLElement,
-  bar: HTMLElement,
+  [top, bar]: [HTMLElement, HTMLElement],
   nav: SpatialNav,
   opts: { modal: () => boolean; onOk: () => void },
 ) {
@@ -14,12 +14,15 @@ export function createOverlay(
   let steal = 0;
   let last: HTMLElement | null = null;
   const hidden = () => root.classList.contains('bar-off');
-  const defaultFocus = () => bar.querySelector<HTMLElement>('[data-autofocus]');
+  const defaultFocus = () =>
+    bar.querySelector<HTMLElement>('[data-autofocus]') ??
+    top.querySelector<HTMLElement>('[data-autofocus]');
+  const inHud = (el: Element | null) => top.contains(el) || bar.contains(el);
 
   function arm(): void {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      if (!opts.modal() && !bar.contains(document.activeElement)) root.classList.add('bar-off');
+      if (!opts.modal()) hide();
     }, IDLE_MS);
   }
 
@@ -31,7 +34,9 @@ export function createOverlay(
 
   function hide(): void {
     window.clearTimeout(timer);
-    (document.activeElement as HTMLElement | null)?.blur();
+    const active = document.activeElement;
+    // Bỏ focus trong HUD trước khi ẩn; `blur` cũng dừng nút tua đang giữ.
+    if (active instanceof HTMLElement && inHud(active)) active.blur();
     root.classList.add('bar-off');
   }
 

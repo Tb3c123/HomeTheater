@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Báo cáo: HUD Video Player TV nổi</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0 auto;max-width:48rem;padding:16px;font:14px/1.6 system-ui,sans-serif}
+h1{font-size:1.2rem;border-left:4px solid #0d9488;padding-left:10px}
+h2{font-size:1rem}
+</style>
+</head>
+<body>
+<h1>HUD Video Player TV nổi — đã sửa, chưa commit</h1>
+<h2>Thay đổi</h2>
+<ul>
+<li><code>controls.ts</code>: bỏ Toàn màn hình và ±30s; nút ±10s nhấn giữ lặp mỗi 250ms.</li>
+<li><code>index.ts</code>: nút Quay lại nằm ở <code>.watch-top</code>, bỏ dòng gợi ý; focus về nút Phát sau khi tải.</li>
+<li><code>overlay.ts</code>: tự ẩn cả HUD sau 4 giây, kể cả khi đang có focus.</li>
+<li><code>watch.css</code>: video tràn khung, thanh đáy nổi gradient, nút căn giữa.</li>
+</ul>
+<h2>Kiểm tra</h2>
+<ul>
+<li><code>tsc --noEmit</code>, 18/18 test, build: đạt. Các tệp đã sửa đều dưới 150 dòng.</li>
+<li>Chromium headless, API giả lập, video không tải thật: tự ẩn sau 4 giây, lên được Quay lại, giữ Enter/chuột 5 giây tua 21 lần, thả là dừng, bấm một lần tua một lần.</li>
+</ul>
+<h2>Còn lại</h2>
+<ul>
+<li>Chưa thử trên TV thật.</li>
+<li>Với nguồn nhúng, ghi chú <code>.player-note</code> nằm dưới thanh đáy nên gần như không còn thấy; thanh đáy cũng che phần dưới iframe trong 4 giây.</li>
+<li>Phần Immersive Fullscreen trong <code>MainActivity.java</code> (có trong kế hoạch) nằm ngoài nhiệm vụ này, chưa làm.</li>
+</ul>
+</body>
+</html>

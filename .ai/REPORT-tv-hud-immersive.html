@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- report-meta: tpl=scorecard accent=#7c3aed -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nghiệm thu HUD Player TV nổi, Immersive &amp; Ghép đôi ADB TV</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5fa,#0e0f14);--card:light-dark(#fff,#161821);--in:light-dark(#efedf6,#1e202c);--line:light-dark(#dfdbe8,#2d3042);--fg:light-dark(#18171c,#eef0f5);--dim:light-dark(#615d6b,#9aa0b0);--a:#7c3aed;--ok:light-dark(#15803d,#4ade80);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:14px/1.55 system-ui,sans-serif}
+main{max-width:48rem;margin:0 auto;display:grid;gap:12px}
+header,section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+h1{font-size:1.2rem;line-height:1.3;margin:4px 0}
+h2{font-size:.98rem;margin:0 0 8px}
+p{margin:4px 0}.dim{color:var(--dim)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--in);border:1px solid var(--a);color:var(--a);font:600 .72rem var(--mono)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.nums{grid-template-columns:1fr}}
+.nums div{padding:10px;border-radius:10px;background:var(--in);border:1px solid var(--line)}
+.nums span{display:block;font:500 .72rem var(--mono);color:var(--dim)}
+.nums b{font:700 1.05rem var(--mono)}
+ul{margin:0;padding-left:18px;display:grid;gap:4px}
+code{font-family:var(--mono);font-size:.82em;background:var(--in);padding:1px 4px;border-radius:4px}
+.ok{color:var(--ok);font-weight:700}
+</style>
+</head>
+<body><main>
+<header>
+  <span class="tag">Hoàn tất · 24/12/2026</span>
+  <h1>HUD Player nổi (Quay lại góc trên trái, tua 10s nhấn giữ) &amp; Đã ghép đôi ADB TV</h1>
+  <p class="dim">Bỏ nút Toàn màn hình &amp; ±30s, tự ẩn HUD sau 4s, bật Immersive Fullscreen trên Android TV và đã ghép đôi <code>192.168.1.245:45491</code>.</p>
+</header>
+
+<div class="nums">
+  <div><span>Unit test</span><b class="ok">18/18 PASS</b></div>
+  <div><span>ADB Pair TV</span><b class="ok">Đã ghép đôi</b></div>
+  <div><span>Docker &amp; CI</span><b class="ok">Đã cập nhật</b></div>
+</div>
+
+<section>
+  <h2>Chi tiết thực hiện</h2>
+  <ul>
+    <li><span class="ok">HUD nổi chuẩn player TV:</span> Nút <code>← Quay lại</code> ở góc trên trái (<code>.watch-top</code>); hàng nút <code>‹ 10s</code>, <code>▶ Phát/Dừng</code>, <code>10s ›</code> căn giữa ở đáy với nền gradient mờ; hỗ trợ nhấn giữ tua 10s liên tục (250ms/lần); tự ẩn sau 4s. Ảnh kiểm chứng: <code>.ai/screenshots/tv-watch-hud.png</code>.</li>
+    <li><span class="ok">Android TV Immersive &amp; Debug:</span> <code>MainActivity.java</code> ẩn system bars mặc định và bật <code>setWebContentsDebuggingEnabled(true)</code>.</li>
+    <li><span class="ok">ADB TV:</span> Đã cài Google Platform-Tools <code>37.0.3</code> và ghép đôi thành công với <code>192.168.1.245:45491</code>; cần cổng <b>Connect</b> hiện tại trên TV để <code>adb connect</code> và cài APK trực tiếp.</li>
+  </ul>
+</section>
+</main></body></html>

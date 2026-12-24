@@ -6,15 +6,46 @@ import type { WatchSource } from './source';
 let lastKey = '';
 
 interface Actions {
-  back: HTMLButtonElement;
   go: (to: string) => void;
   seek: (sec: number) => void;
 }
 
-function toggleFullscreen(): void {
-  // Toàn màn hình cả trang (không chỉ khung phát) để còn nguyên khi chuyển tập.
-  if (document.fullscreenElement) void document.exitFullscreen();
-  else void document.documentElement.requestFullscreen?.();
+const REPEAT_MS = 250;
+
+/** Nút tua: chạy ngay khi nhấn, lặp đều tới khi thả phím/con trỏ hoặc mất focus. */
+function holdButton(label: string, key: string, act: () => void): HTMLButtonElement {
+  let timer = 0;
+  const stop = () => {
+    window.clearInterval(timer);
+    timer = 0;
+  };
+  const start = () => {
+    stop();
+    act();
+    timer = window.setInterval(() => (el.isConnected ? act() : stop()), REPEAT_MS);
+  };
+  // `detail` = 0 là click không kèm con trỏ; nhấn chuột/chạm đã tua ở `pointerdown`.
+  const el = button(label, key, () => {});
+  el.addEventListener('click', (e) => {
+    if (!e.detail) act();
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    // Chặn SpatialNav biến Enter thành click (tránh tua hai lần).
+    e.preventDefault();
+    e.stopPropagation();
+    if (!e.repeat) start();
+  });
+  el.addEventListener('keyup', (e) => {
+    if (e.key === 'Enter') stop();
+  });
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button === 0) start();
+  });
+  for (const type of ['blur', 'pointerup', 'pointercancel', 'pointerleave']) {
+    el.addEventListener(type, stop);
+  }
+  return el;
 }
 
 export function controls(src: WatchSource, hls: DirectHlsAdapter | undefined, actions: Actions) {
@@ -27,24 +58,19 @@ export function controls(src: WatchSource, hls: DirectHlsAdapter | undefined, ac
   };
   const play = hls ? button('▶ Phát', 'w:play', () => hls.toggle()) : undefined;
   const seek = (label: string, sec: number) =>
-    hls ? button(label, `w:seek${sec}`, () => actions.seek(sec)) : undefined;
+    hls ? holdButton(label, `w:seek${sec}`, () => actions.seek(sec)) : undefined;
   const server = src.otherServer;
 
   const all = [
-    actions.back,
     step('⏮ Tập trước', 'w:prev', src.prev),
-    seek('« 30s', -30),
     seek('‹ 10s', -10),
     play,
     seek('10s ›', 10),
-    seek('30s »', 30),
     step('Tập tiếp theo ⏭', 'w:next', src.next),
     server && step(`Đổi server: ${server.label}`, 'w:server', server.to),
-    button('⛶ Toàn màn hình', 'w:full', toggleFullscreen),
   ].filter((el): el is HTMLButtonElement => !!el);
 
-  const first = all.find((el) => el.dataset.key === lastKey) ?? play ?? actions.back;
-  actions.back.removeAttribute('data-autofocus');
-  first.setAttribute('data-autofocus', '');
+  const first = all.find((el) => el.dataset.key === lastKey) ?? play ?? all[0];
+  first?.setAttribute('data-autofocus', '');
   return { all, play };
 }

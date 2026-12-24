@@ -17,9 +17,9 @@ export async function watchPage(ctx: PageContext): Promise<void> {
   const title = h('p', { class: 'watch-title' });
   const buttons = h('div', { class: 'watch-buttons' });
   const bar = h('div', { class: 'watch-bar' }, title, buttons);
-  const hint = h('div', { class: 'watch-hint' }, 'Nhấn phím bất kỳ để hiện điều khiển');
+  const top = h('div', { class: 'watch-top' });
   // `data-modal` khiến D-pad chỉ đi trong trang xem, không lọt ra menu phía sau.
-  const root = h('div', { class: 'watch', 'data-modal': '' }, stage, bar, hint);
+  const root = h('div', { class: 'watch', 'data-modal': '' }, stage, top, bar);
   view.append(root);
 
   let source: WatchSource | undefined;
@@ -35,7 +35,7 @@ export async function watchPage(ctx: PageContext): Promise<void> {
   };
   const backBtn = button('← Quay lại', 'w:back', leave);
   backBtn.setAttribute('data-autofocus', '');
-  buttons.append(backBtn);
+  top.append(backBtn);
   ready();
 
   try {
@@ -92,13 +92,17 @@ export async function watchPage(ctx: PageContext): Promise<void> {
     root.append(seekbar.toast);
   } else if (src.embed) player = new EmbedFrameAdapter(src.embed);
 
-  const seek = (sec: number) => seekbar?.seek(sec);
-  const made = controls(src, hls, { back: backBtn, go: replace, seek });
+  const seek = (sec: number) => {
+    seekbar?.seek(sec);
+    overlay.show(); // Giữ nút tua bằng chuột/chạm cũng không để HUD tự ẩn.
+  };
+  const made = controls(src, hls, { go: replace, seek });
   playBtn = made.play;
-  buttons.textContent = '';
   buttons.append(...made.all);
+  // Chỉ giữ focus mặc định ở nút Quay lại khi hàng nút đáy trống.
+  if (made.all.length) backBtn.removeAttribute('data-autofocus');
 
-  const overlay = createOverlay(root, bar, nav, {
+  const overlay = createOverlay(root, [top, bar], nav, {
     // Hết player (đang đổi server/màn hình lỗi) thì phím đi thẳng tới nút đang focus.
     modal: () => autoNext.isOpen() || !player,
     onOk: () => hls?.toggle(),
@@ -132,5 +136,5 @@ export async function watchPage(ctx: PageContext): Promise<void> {
   if (player) player.mount(stage);
   else fail('Tập này chưa có nguồn phát.');
   const active = document.activeElement;
-  if (!active || active === document.body) overlay.show(true);
+  if (!active || active === document.body || active === backBtn) overlay.show(true);
 }
