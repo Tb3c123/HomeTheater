@@ -51,32 +51,36 @@ export class DirectHlsAdapter implements PlayerAdapter {
     void this.load();
   }
 
-  /** Ưu tiên hls.js (MSE) cho .m3u8; chỉ dùng native HLS khi trình duyệt không có MSE (Safari/iOS). */
+  /** Safari/iOS ưu tiên native HLS; Chrome/Edge/Android TV (canPlayType === '') dùng hls.js (MSE). */
   private async load(): Promise<void> {
     const { url } = this.opts;
     const isHls = new URL(url).pathname.toLowerCase().endsWith('.m3u8');
-    if (isHls) {
-      try {
-        const { default: HlsLib } = await import('hls.js');
-        if (this.dead) return;
-        if (HlsLib.isSupported()) {
-          this.hls = new HlsLib();
-          this.hls.on(HlsLib.Events.ERROR, (_, data) => {
-            if (data.fatal) this.fail(data.details);
-          });
-          this.hls.on(HlsLib.Events.MANIFEST_PARSED, () => this.play());
-          this.hls.loadSource(url);
-          this.hls.attachMedia(this.video);
-          return;
-        }
-      } catch {
-        return this.fail('hls-import');
-      }
-      if (!this.video.canPlayType('application/vnd.apple.mpegurl')) return this.fail('no-hls-support');
+    if (isHls && !this.video.canPlayType('application/vnd.apple.mpegurl')) {
+      return this.loadHls(url);
     }
-    this.video.addEventListener('error', () => this.fail(this.video.error ? `video:${this.video.error.code}` : 'video:error'));
+    this.video.addEventListener('error', () => {
+      if (isHls && !this.hls) void this.loadHls(url);
+      else this.fail(this.video.error ? `video:${this.video.error.code}` : 'video:error');
+    });
     this.video.src = url;
     this.play();
+  }
+
+  private async loadHls(url: string): Promise<void> {
+    try {
+      const { default: HlsLib } = await import('hls.js');
+      if (this.dead) return;
+      if (!HlsLib.isSupported()) return this.fail('no-hls-support');
+      this.hls = new HlsLib();
+      this.hls.on(HlsLib.Events.ERROR, (_, data) => {
+        if (data.fatal) this.fail(data.details);
+      });
+      this.hls.on(HlsLib.Events.MANIFEST_PARSED, () => this.play());
+      this.hls.loadSource(url);
+      this.hls.attachMedia(this.video);
+    } catch {
+      this.fail('hls-import');
+    }
   }
 
   private fail(detail?: string): void {
