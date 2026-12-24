@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   /* Bảng màu Theater Dark (DESIGN.md) */
   --bg: #0d0f14;
   --surface: #141821;
@@ -33,4 +34,16 @@
     --text-card: 15px;
     --text-meta: 13px;
   }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-elev: #e8edf5;
+  --line: #d4dce8;
+  --fg: #0f172a;
+  --dim: #475569;
+  --accent: #e11d48;
+  --ok: #16a34a;
 }

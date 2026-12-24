@@ -10,6 +10,8 @@ import './styles/settings.css';
 import { bindAndroidBack } from './core/capacitor-back';
 import { createRouter, type Route } from './core/router';
 import { createSpatialNav } from './core/spatial-nav';
+import { getSettings } from './core/storage';
+import { applyTheme } from './core/theme';
 import { browsePage } from './pages/browse';
 import type { PageContext } from './pages/context';
 import { detailPage } from './pages/detail';
@@ -59,6 +61,7 @@ async function render(route: Route): Promise<void> {
 }
 
 const router = createRouter(render);
+applyTheme(getSettings().theme);
 app.append(sidebar.el, main);
 nav.start();
 bindAndroidBack();

@@ -1,4 +1,4 @@
-name: Build Android APKs (Mobile & TV)
+name: Build Android Release APKs (Mobile & TV)
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-apk-mobile:
-    name: Build APK Mobile
+    name: Build Release APK Mobile
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,15 +21,20 @@ jobs:
           java-version: 21
       - name: Build web assets & sync Capacitor
         run: npm ci && npm run build && npx cap sync android
-      - name: Build Mobile Debug APK
-        run: cd android && chmod +x gradlew && ./gradlew assembleMobileDebug
+      - name: Prepare Release Keystore
+        run: |
+          if [ ! -f android/app/release.keystore ]; then
+            keytool -genkeypair -noprompt -keystore android/app/release.keystore -alias hometheater -keyalg RSA -keysize 2048 -validity 10000 -storepass hometheater -keypass hometheater -dname "CN=HomeTheater,O=HomeNas,C=VN"
+          fi
+      - name: Build Mobile Release APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleMobileRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: home-theater-mobile-apk
-          path: android/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk
+          name: home-theater-mobile-release-apk
+          path: android/app/build/outputs/apk/mobile/release/app-mobile-release.apk
 
   build-apk-tv:
-    name: Build APK Android TV
+    name: Build Release APK Android TV
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,9 +48,14 @@ jobs:
           java-version: 21
       - name: Build web assets & sync Capacitor
         run: npm ci && npm run build && npx cap sync android
-      - name: Build Android TV Debug APK
-        run: cd android && chmod +x gradlew && ./gradlew assembleTvDebug
+      - name: Prepare Release Keystore
+        run: |
+          if [ ! -f android/app/release.keystore ]; then
+            keytool -genkeypair -noprompt -keystore android/app/release.keystore -alias hometheater -keyalg RSA -keysize 2048 -validity 10000 -storepass hometheater -keypass hometheater -dname "CN=HomeTheater,O=HomeNas,C=VN"
+          fi
+      - name: Build Android TV Release APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleTvRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: home-theater-tv-apk
-          path: android/app/build/outputs/apk/tv/debug/app-tv-debug.apk
+          name: home-theater-tv-release-apk
+          path: android/app/build/outputs/apk/tv/release/app-tv-release.apk

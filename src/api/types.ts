@@ -74,4 +74,5 @@ export interface AppSettings {
   /** Khóa `slug/episodeSlug` → URL .m3u8/.mp4 của chủ sở hữu. */
   directUrls: Record<string, string>;
   virtualKeyboard: boolean;
+  theme: 'dark' | 'light';
 }

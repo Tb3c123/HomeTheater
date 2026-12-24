@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- report-meta: tpl=before_after accent=#d97706 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phát hành 0.2.0: Khóa nguồn, Logo mới, Giao diện Sáng &amp; 2 APK Release</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#111114);--card:light-dark(#fff,#191a1f);--in:light-dark(#f5f1e8,#22242c);--line:light-dark(#e5dec9,#30333d);--fg:light-dark(#1b1915,#edeff2);--dim:light-dark(#645d50,#9ca3af);--a:#d97706;--ok:light-dark(#15803d,#4ade80);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:14px/1.55 system-ui,sans-serif}
+main{max-width:48rem;margin:0 auto;display:grid;gap:12px}
+section,header{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+h1{font-size:1.22rem;line-height:1.3;margin:4px 0}
+h2{font-size:.98rem;margin:0 0 8px}
+p{margin:4px 0}.dim{color:var(--dim)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--in);border:1px solid var(--a);color:var(--a);font:600 .72rem var(--mono)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.cmp{grid-template-columns:1fr}}
+.cmp div{padding:10px;border-radius:10px;background:var(--in);border:1px solid var(--line)}
+.cmp .new{border-color:var(--a)}
+.cmp b{display:block;font-size:1.08rem;margin:2px 0}
+ul{margin:0;padding-left:18px;display:grid;gap:4px}
+code{font-family:var(--mono);font-size:.82em;background:var(--in);padding:1px 4px;border-radius:4px}
+.ok{color:var(--ok);font-weight:700}
+</style>
+</head>
+<body><main>
+<header>
+  <span class="tag">Phát hành 0.2.0 · 24/12/2026</span>
+  <h1>Khóa kín nguồn API, Logo mới, Giao diện Sáng &amp; 2 APK Release chính thức</h1>
+  <p class="dim">Đã gỡ phần Nguồn phim &amp; URL trực tiếp khỏi Cài đặt, web dùng proxy <code>/api</code> cùng domain, kiểm chứng ảnh Sáng/Tối và đẩy bản Release lên GitHub.</p>
+</header>
+
+<section>
+  <h2>Trước &amp; Sau</h2>
+  <div class="cmp">
+    <div><span>Trước</span><b>Lộ URL nguồn &amp; Debug APK</b>Cài đặt hiện ô API/NAS/Direct; chỉ có nền Tối; CI build <code>-debug.apk</code></div>
+    <div class="new"><span>Sau</span><b>Khóa kín &amp; Release APK</b>Cài đặt sạch gọn; có Giao diện Sáng + Logo mới; CI build <code>-release.apk</code></div>
+  </div>
+</section>
+
+<section>
+  <h2>Chi tiết kiểm chứng</h2>
+  <ul>
+    <li><span class="ok">Khóa nguồn &amp; Dọn Cài đặt:</span> Gỡ <code>sourceSection</code> &amp; <code>directSection</code>; bản Web/Docker gọi qua <code>/api</code> (Nginx proxy) nên trình duyệt không thấy domain nguồn.</li>
+    <li><span class="ok">Logo &amp; Giao diện Sáng:</span> Cập nhật <code>public/icon.svg</code> + brand Sidebar; thêm <code>[data-theme="light"]</code> + nút chuyển Tối/Sáng; đã chụp ảnh kiểm chứng tại <code>.ai/screenshots/desktop-home-light.png</code> &amp; <code>desktop-settings-light.png</code>.</li>
+    <li><span class="ok">Build &amp; Release:</span> <code>npm test</code> (<b>18/18 pass</b>), <code>tsc --noEmit</code> &amp; <code>npm run build</code> đạt; Docker <code>:8089</code> đã cập nhật; CI chuyển sang <code>assembleMobileRelease</code> &amp; <code>assembleTvRelease</code> (<code>debuggable false</code>, ký release).</li>
+  </ul>
+</section>
+</main></body></html>

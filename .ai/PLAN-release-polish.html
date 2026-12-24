@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- report-meta: tpl=stages accent=#7c3aed -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kế hoạch 0.2.0: Khóa nguồn, Logo mới, Giao diện Sáng &amp; Build Chính thức</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5fa,#0e0f14);--card:light-dark(#fff,#161821);--in:light-dark(#efedf6,#1e202c);--on:light-dark(#e9e2fb,#2c1e4a);--line:light-dark(#dfdbe8,#2d3042);--fg:light-dark(#18171c,#eef0f5);--dim:light-dark(#615d6b,#9aa0b0);--acc:#7c3aed;--ok:light-dark(#0b7a4b,#4ade9a);--now:light-dark(#7c3aed,#a78bfa);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:14px/1.55 system-ui,sans-serif}
+main{max-width:48rem;margin:0 auto;padding:16px;display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+main>*{min-width:0}
+h1{font-size:1.2rem;line-height:1.35;margin:6px 0 4px}
+h2{font-size:.98rem;margin:0 0 6px}
+p{margin:0}.dim{color:var(--dim)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--acc);border-radius:99px;color:var(--acc);font:600 .72rem/1.5 var(--mono)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.mock{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center;padding:10px;background:var(--in);border:1px solid var(--line);border-radius:10px}
+@media (max-width:520px){.mock{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block;border-radius:10px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--in);border:1px solid var(--line);border-radius:9px}
+.seg button{flex:1 1 80px;padding:6px 4px;border:0;border-radius:6px;background:none;color:var(--dim);font:600 .76rem/1.4 var(--mono);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--acc)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps[hidden]{display:none}
+.steps li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:2px 10px;padding:9px 11px;background:var(--in);border:1px solid var(--line);border-radius:9px}
+.steps svg{width:18px;height:18px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8}
+.steps small{grid-column:2;color:var(--dim);font-size:.8rem}
+code{font-family:var(--mono);font-size:.82em;background:var(--card);padding:1px 4px;border-radius:4px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.now{color:var(--now)}.todo{color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="tag">Kế hoạch nâng cấp · Chờ PO duyệt</span>
+  <h1>Khóa kín nguồn phim, Logo mới, Giao diện Sáng &amp; 2 APK Release chính thức</h1>
+  <p class="dim">Gỡ hoàn toàn phần Nguồn phim &amp; URL trực tiếp khỏi Cài đặt; web dùng proxy <code>/api</code> cùng domain để không lộ API nguồn; nâng cấp nhận diện &amp; build Release không debug.</p>
+</header>
+
+<section class="mock">
+  <svg viewBox="0 0 120 120" role="img" aria-label="Mockup Logo mới Home Theater">
+    <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e11d48"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs>
+    <rect width="120" height="120" rx="28" fill="#12151f"/>
+    <rect x="18" y="28" width="84" height="58" rx="14" fill="none" stroke="url(#lg)" stroke-width="5"/>
+    <polygon points="51,44 51,70 74,57" fill="url(#lg)"/>
+    <rect x="40" y="94" width="40" height="5" rx="2.5" fill="#94a3b8"/>
+  </svg>
+  <svg viewBox="0 0 420 140" role="img" aria-label="Mockup Giao diện Sáng vs Tối">
+    <rect x="0" y="0" width="204" height="140" rx="10" fill="#0d0f14" stroke="#2a3142"/>
+    <rect x="12" y="14" width="28" height="112" rx="6" fill="#141821"/>
+    <circle cx="26" cy="28" r="6" fill="#e11d48"/>
+    <rect x="50" y="14" width="142" height="44" rx="7" fill="#1e2433"/>
+    <text x="60" y="34" fill="#f1f5f9" font-size="11" font-weight="700" font-family="system-ui">Theater Dark (Mặc định)</text>
+    <rect x="60" y="42" width="46" height="10" rx="4" fill="#e11d48"/>
+    <rect x="50" y="68" width="42" height="58" rx="6" fill="#141821" stroke="#e11d48" stroke-width="2"/>
+    <rect x="100" y="68" width="42" height="58" rx="6" fill="#141821"/>
+    <rect x="150" y="68" width="42" height="58" rx="6" fill="#141821"/>
+    <rect x="216" y="0" width="204" height="140" rx="10" fill="#f4f6fa" stroke="#d8dee9"/>
+    <rect x="228" y="14" width="28" height="112" rx="6" fill="#ffffff"/>
+    <circle cx="242" cy="28" r="6" fill="#e11d48"/>
+    <rect x="266" y="14" width="142" height="44" rx="7" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="276" y="34" fill="#0f172a" font-size="11" font-weight="700" font-family="system-ui">Light Mode (Giao diện Sáng)</text>
+    <rect x="276" y="42" width="46" height="10" rx="4" fill="#e11d48"/>
+    <rect x="266" y="68" width="42" height="58" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="2"/>
+    <rect x="316" y="68" width="42" height="58" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="366" y="68" width="42" height="58" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  </svg>
+</section>
+
+<div>
+  <h2>Lộ trình 3 giai đoạn</h2>
+  <div class="seg" role="group" aria-label="Chọn giai đoạn"></div>
+</div>
+
+<ol class="steps" data-name="1 · Khóa nguồn">
+  <li data-s="now">Gỡ Nguồn phim &amp; URL trực tiếp khỏi Cài đặt<small>Xóa <code>sourceSection</code> (base/proxy/nas) &amp; <code>directSection</code> khỏi UI; Cài đặt chỉ còn Chủ đề, Bàn phím ảo, Xóa dữ liệu.</small></li>
+  <li data-s="todo">Ẩn URL API nguồn ở Web/Docker<small>Bản Web chạy qua <code>/api</code> (Nginx proxy) nên trình duyệt không thấy domain nguồn; APK Capacitor dùng cấu hình cố định nội bộ.</small></li>
+</ol>
+
+<ol class="steps" data-name="2 · Logo &amp; Sáng">
+  <li data-s="todo">Thiết kế lại Logo mới (SVG + Android icon)<small>Cập nhật <code>public/icon.svg</code>, logo trên Sidebar và icon launcher cho cả 2 bản APK Mobile &amp; TV.</small></li>
+  <li data-s="todo">Thêm Giao diện Sáng (<code>[data-theme="light"]</code>)<small>Bổ sung bảng màu sáng dịu mắt trong <code>tokens.css</code> + nút chuyển <b>Tối / Sáng</b> trong Cài đặt, lưu vào <code>storage.ts</code>.</small></li>
+</ol>
+
+<ol class="steps" data-name="3 · Build Release">
+  <li data-s="todo">Cấu hình Release Build &amp; Ký APK chính thức<small>Bật <code>assembleMobileRelease</code> / <code>assembleTvRelease</code> (<code>minifyEnabled true</code>, không debug), ký bằng keystore (CI tự ký hoặc Secrets).</small></li>
+  <li data-s="todo">Kiểm thử, chụp ảnh Light/Dark &amp; Push Git<small>Chạy <code>tsc</code>, <code>test</code>, <code>build</code>, chụp ảnh giao diện sáng/tối, rebuild Docker <code>:8089</code> &amp; push <code>main</code> xuất 2 APK Release.</small></li>
+</ol>
+</main>
+<script>
+const ICON={ok:["Xong",'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'],now:["Sẵn sàng",'<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.6" stroke-linecap="round"/>'],todo:["Kế hoạch",'<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>']};
+document.querySelectorAll(".steps li").forEach(li=>{const[n,p]=ICON[li.dataset.s];li.insertAdjacentHTML("afterbegin",`<svg class="${li.dataset.s}" viewBox="0 0 24 24" role="img" aria-label="${n}">${p}</svg>`);const t=document.createElement("span");while(li.childNodes[1]&&li.childNodes[1].nodeName!=="SMALL")t.append(li.childNodes[1]);li.firstChild.after(t);});
+const lists=[...document.querySelectorAll(".steps")],seg=document.querySelector(".seg");
+const show=i=>lists.forEach((l,k)=>{l.hidden=k!==i;seg.children[k].setAttribute("aria-pressed",k===i);});
+lists.forEach((l,i)=>{const b=document.createElement("button");b.type="button";b.textContent=l.dataset.name;b.onclick=()=>show(i);seg.append(b);});
+show(0);
+</script>
+</body>
+</html>

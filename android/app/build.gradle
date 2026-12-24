@@ -16,9 +16,19 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("RELEASE_KEYSTORE") ?: "release.keystore")
+            storePassword System.getenv("RELEASE_STORE_PASS") ?: "hometheater"
+            keyAlias System.getenv("RELEASE_KEY_ALIAS") ?: "hometheater"
+            keyPassword System.getenv("RELEASE_KEY_PASS") ?: "hometheater"
+        }
+    }
     buildTypes {
         release {
+            debuggable false
             minifyEnabled false
+            signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }

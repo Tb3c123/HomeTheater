@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   nasCatalogUrl: '',
   directUrls: {},
   virtualKeyboard: true,
+  theme: 'dark',
 };
 
 function read(key: string): unknown {
@@ -87,6 +88,7 @@ export function getSettings(): AppSettings {
     directUrls: Object.fromEntries(direct) as Record<string, string>,
     virtualKeyboard:
       typeof s.virtualKeyboard === 'boolean' ? s.virtualKeyboard : DEFAULT_SETTINGS.virtualKeyboard,
+    theme: s.theme === 'light' ? 'light' : 'dark',
   };
 }
 

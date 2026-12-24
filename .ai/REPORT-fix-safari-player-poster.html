@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- report-meta: tpl=timeline accent=#e11d48 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khắc phục 2 lỗi Safari: HLS đứng 00:00 &amp; Poster Chi tiết kéo dài</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f6f7,#0f1116);--card:light-dark(#fff,#171a22);--in:light-dark(#f3eff1,#1e222d);--line:light-dark(#e4dce0,#2d3240);--fg:light-dark(#18161a,#edf0f5);--dim:light-dark(#615a60,#9aa2b0);--a:#e11d48;--ok:light-dark(#15803d,#4ade80);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:14px/1.55 system-ui,sans-serif}
+main{max-width:46rem;margin:0 auto;display:grid;gap:12px}
+header,section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+header{border-left:4px solid var(--a)}
+h1{font-size:1.2rem;line-height:1.3;margin:4px 0}
+h2{font-size:.98rem;margin:0 0 8px}
+p{margin:4px 0}.dim{color:var(--dim)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--in);border:1px solid var(--a);color:var(--a);font:600 .72rem var(--mono)}
+.tl{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--line);display:grid;gap:10px}
+.tl li{position:relative;padding:8px 10px;background:var(--in);border-radius:8px;border:1px solid var(--line)}
+.tl li::before{content:"";position:absolute;left:-22px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--a)}
+.tl b{display:block;font-size:.92rem}
+code{font-family:var(--mono);font-size:.82em;background:var(--card);padding:1px 4px;border-radius:4px}
+.ok{color:var(--ok);font-weight:700}
+</style>
+</head>
+<body><main>
+<header>
+  <span class="tag">Báo cáo sửa lỗi · 24/12/2026</span>
+  <h1>Đã sửa 2 lỗi Safari macOS: kẹt frame 00:00:00 &amp; poster Chi tiết kéo dài</h1>
+  <p class="dim">Cả hai bản sửa đã qua 18/18 unit test, rebuild Docker NAS cổng <code>:8089</code> và push lên <code>main</code>.</p>
+</header>
+
+<section>
+  <h2>Diễn biến &amp; Khắc phục</h2>
+  <ol class="tl">
+    <li>
+      <b>1. Kẹt <code>00:00:00</code> màn hình vàng (<code>d840951</code>)</b>
+      <span>Nguyên nhân: Safari có <code>Hls.isSupported()</code> trả <code>true</code> nên app ép chạy qua <code>hls.js</code> (MSE) thay vì native HLS của Safari.</span><br>
+      <span class="ok">Sửa:</span> Đổi <code>src/player/hls-adapter.ts</code> ưu tiên native HLS khi <code>canPlayType('application/vnd.apple.mpegurl') !== ''</code>, chỉ fallback sang <code>hls.js</code> nếu native lỗi; Chrome/Android TV vẫn dùng <code>hls.js</code>.
+    </li>
+    <li>
+      <b>2. Poster trang Chi tiết kéo dài &amp; rác <code>phút/tập</code> (<code>9f5faea</code>)</b>
+      <span>Nguyên nhân: <code>.detail-poster</code> dùng <code>padding-top: 150%</code> trên flex item nên Safari tính theo chiều rộng container cha; API trả chuỗi <code>time: "phút/tập"</code>.</span><br>
+      <span class="ok">Sửa:</span> Cố định <code>flex: 0 0 220px; width: 220px; height: 330px; padding-top: 0</code> cho <code>.detail-poster</code> (<code>detail.css</code>), thêm <code>overflow: hidden</code> cho <code>.detail-head</code>, và lọc chuỗi rác ở <code>kkphim-mapper.ts</code>.
+    </li>
+    <li>
+      <b>3. Kiểm tra &amp; Phát hành</b>
+      <span><code>npm test</code> (<b>18/18 pass</b>), <code>tsc --noEmit</code> &amp; <code>npm run build</code> đạt; Docker <code>home-theater:0.1.0</code> chạy lại ở <code>8089:80</code>.</span>
+    </li>
+  </ol>
+</section>
+</main></body></html>

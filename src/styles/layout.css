@@ -33,6 +33,24 @@
   width: calc(var(--nav-w) + 130px);
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px 14px;
+  white-space: nowrap;
+}
+
+.brand-icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+}
+
+.brand-name {
+  font-weight: 700;
+  color: var(--fg);
+}
+
 .nav-item {
   display: flex;
   flex-shrink: 0;
@@ -87,6 +105,10 @@
   }
 
   .sidebar:focus-within .nav-label {
+    display: none;
+  }
+
+  .brand {
     display: none;
   }
 }

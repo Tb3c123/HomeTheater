@@ -1,6 +1,6 @@
+import { Capacitor } from '@capacitor/core';
 import { LruCache } from '../core/lru-cache';
 import { dict } from '../core/safe';
-import { getSettings } from '../core/storage';
 import { toDetail, toPage } from './kkphim-mapper';
 import type { FilmDetail, PaginatedFilms } from './types';
 
@@ -8,12 +8,24 @@ const TIMEOUT_MS = 12000;
 const PAGE_SIZE = 12;
 const cache = new LruCache<unknown>();
 
+/** Web/Docker dùng `/api` proxy cùng domain để không lộ URL nguồn; native APK/Vite dev dùng URL cố định. */
+function apiBase(): string {
+  if (
+    typeof window !== 'undefined' &&
+    !Capacitor.isNativePlatform() &&
+    location.protocol.startsWith('http') &&
+    location.port !== '5173'
+  ) {
+    return '/api';
+  }
+  return 'https://phimapi.com';
+}
+
 async function getJson(path: string, query: Record<string, string | number> = {}): Promise<unknown> {
   const params = Object.entries(query)
     .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
     .join('&');
-  const { proxyUrl, baseUrl } = getSettings();
-  const url = (proxyUrl.trim() || baseUrl).replace(/\/+$/, '') + path + (params ? `?${params}` : '');
+  const url = apiBase() + path + (params ? `?${params}` : '');
   const hit = cache.get(url);
   if (hit !== undefined) return hit;
 
