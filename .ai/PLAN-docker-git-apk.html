@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- report-meta: tpl=stages accent=#e11d48 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kế hoạch: Docker NAS (8089), Git Push &amp; 2 APK riêng biệt</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f6f7,#0f1116);--card:light-dark(#fff,#171a22);--in:light-dark(#f3eff1,#1e222d);--on:light-dark(#fde8ed,#351822);--line:light-dark(#e4dce0,#2d3240);--fg:light-dark(#18161a,#edf0f5);--dim:light-dark(#615a60,#9aa2b0);--acc:#e11d48;--ok:light-dark(#0b7a4b,#4ade9a);--now:light-dark(#e11d48,#fb7185);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:14px/1.55 Inter,system-ui,sans-serif}
+main{max-width:48rem;margin:0 auto;padding:16px;display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+main>*{min-width:0}
+h1{font-size:1.2rem;line-height:1.35;margin:6px 0 4px}
+h2{font-size:.98rem;margin:0 0 6px}
+p{margin:0}.dim{color:var(--dim)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--acc);border-radius:99px;color:var(--acc);font:600 .72rem/1.5 var(--mono)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tbl{width:100%;border-collapse:collapse;font-size:.83rem}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{background:var(--in);color:var(--dim);font:600 .72rem var(--mono)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--in);border:1px solid var(--line);border-radius:9px}
+.seg button{flex:1 1 80px;padding:6px 4px;border:0;border-radius:6px;background:none;color:var(--dim);font:600 .76rem/1.4 var(--mono);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--acc)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps[hidden]{display:none}
+.steps li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:2px 10px;padding:9px 11px;background:var(--in);border:1px solid var(--line);border-radius:9px}
+.steps svg{width:18px;height:18px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8}
+.steps small{grid-column:2;color:var(--dim);font-size:.8rem}
+code{font-family:var(--mono);font-size:.82em;background:var(--card);padding:1px 4px;border-radius:4px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.now{color:var(--now)}.todo{color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="tag">Kế hoạch chốt · Chờ duyệt thực thi</span>
+  <h1>Docker NAS (8089) + Tunnel Dept-NasOps + Git Push + 2 APK riêng (Mobile / TV)</h1>
+  <p class="dim">Tách riêng 2 bản build APK độc lập cho Điện thoại và Android TV; dựng Docker cổng <code>8089</code> (tránh <code>8088</code> của vietlot-backend) để bàn giao sang Cloudflare Tunnel.</p>
+</header>
+
+<table class="tbl">
+  <tr><th>Bản APK / Dịch vụ</th><th>Cấu hình riêng biệt</th><th>Đầu ra</th></tr>
+  <tr><td><b>APK Mobile</b> (<code>mobile</code> flavor)</td><td><code>com.hometheater.mobile</code> · <code>LAUNCHER</code> · xoay dọc/ngang</td><td>Artifact <code>home-theater-mobile.apk</code> (job riêng)</td></tr>
+  <tr><td><b>APK Android TV</b> (<code>tv</code> flavor)</td><td><code>com.hometheater.tv</code> · <code>LEANBACK_LAUNCHER</code> · khóa ngang · D-pad</td><td>Artifact <code>home-theater-tv.apk</code> (job riêng)</td></tr>
+  <tr><td><b>Docker NAS</b> (<code>home-theater</code>)</td><td><code>nginx:alpine-slim</code> · cổng <code>8089:80</code> · bật proxy <code>/api/</code></td><td><code>http://127.0.0.1:8089</code> → bàn giao <code>Dept-NasOps</code></td></tr>
+</table>
+
+<div>
+  <h2>Lộ trình thực thi khi bạn duyệt</h2>
+  <div class="seg" role="group" aria-label="Chọn giai đoạn"></div>
+</div>
+
+<ol class="steps" data-name="1 · Docker &amp; NasOps">
+  <li data-s="now">Bật proxy <code>/api/</code> trong <code>nginx.conf</code> &amp; build Docker<small>Build <code>home-theater:0.1.0</code>, chạy container <code>home-theater</code> cổng <code>8089:80</code> (<code>--restart unless-stopped</code>).</small></li>
+  <li data-s="todo">Kiểm tra HTTP LAN &amp; gửi yêu cầu tới <code>[HomeNas] Dept-NasOps</code><small>Xác minh app + <code>/api/</code> chạy ổn ở <code>:8089</code>, sau đó gửi thông số cho <code>Dept-NasOps</code> mở domain Cloudflare Tunnel.</small></li>
+</ol>
+
+<ol class="steps" data-name="2 · 2 APK &amp; Git">
+  <li data-s="todo">Cấu hình Capacitor Android với 2 flavor tách biệt<small>Thêm <code>@capacitor/core</code> + <code>@capacitor/android</code>; tách riêng manifest &amp; <code>productFlavors</code> cho <code>mobile</code> và <code>tv</code>.</small></li>
+  <li data-s="todo">Tạo <code>.github/workflows/build-apk.yml</code> (2 job độc lập)<small><code>build-apk-mobile</code> → <code>home-theater-mobile.apk</code>; <code>build-apk-tv</code> → <code>home-theater-tv.apk</code>.</small></li>
+  <li data-s="todo">Thử tạo repo <code>hieuthu2/HomeTheater</code> &amp; <code>git push</code><small>Dùng credential chung gọi API tạo repo private; nếu Fine-grained PAT thiếu quyền (403) sẽ báo bạn tạo tay 1 repo trống để push ngay.</small></li>
+</ol>
+</main>
+<script>
+const ICON={ok:["Xong",'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'],now:["Sẵn sàng",'<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.6" stroke-linecap="round"/>'],todo:["Kế hoạch",'<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>']};
+document.querySelectorAll(".steps li").forEach(li=>{const[n,p]=ICON[li.dataset.s];li.insertAdjacentHTML("afterbegin",`<svg class="${li.dataset.s}" viewBox="0 0 24 24" role="img" aria-label="${n}">${p}</svg>`);const t=document.createElement("span");while(li.childNodes[1]&&li.childNodes[1].nodeName!=="SMALL")t.append(li.childNodes[1]);li.firstChild.after(t);});
+const lists=[...document.querySelectorAll(".steps")],seg=document.querySelector(".seg");
+const show=i=>lists.forEach((l,k)=>{l.hidden=k!==i;seg.children[k].setAttribute("aria-pressed",k===i);});
+lists.forEach((l,i)=>{const b=document.createElement("button");b.type="button";b.textContent=l.dataset.name;b.onclick=()=>show(i);seg.append(b);});
+show(0);
+</script>
+</body>
+</html>

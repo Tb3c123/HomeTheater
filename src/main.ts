@@ -6,6 +6,7 @@ import './styles/pages.css';
 import './styles/detail.css';
 import './styles/watch.css';
 import './styles/settings.css';
+import { bindAndroidBack } from './core/capacitor-back';
 import { createRouter, type Route } from './core/router';
 import { createSpatialNav } from './core/spatial-nav';
 import { browsePage } from './pages/browse';
@@ -59,4 +60,5 @@ async function render(route: Route): Promise<void> {
 const router = createRouter(render);
 app.append(sidebar.el, main);
 nav.start();
+bindAndroidBack();
 router.start();

@@ -10,9 +10,13 @@
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
     "hls.js": "^1.7.5"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"

@@ -1,0 +1,51 @@
+name: Build Android APKs (Mobile & TV)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk-mobile:
+    name: Build APK Mobile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build web assets & sync Capacitor
+        run: npm ci && npm run build && npx cap sync android
+      - name: Build Mobile Debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleMobileDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home-theater-mobile-apk
+          path: android/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk
+
+  build-apk-tv:
+    name: Build APK Android TV
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build web assets & sync Capacitor
+        run: npm ci && npm run build && npx cap sync android
+      - name: Build Android TV Debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleTvDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home-theater-tv-apk
+          path: android/app/build/outputs/apk/tv/debug/app-tv-debug.apk
