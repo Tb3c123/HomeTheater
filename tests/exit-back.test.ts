@@ -43,3 +43,21 @@ test('Back lần 2 sau khi hết 2.5s chỉ nhắc lại, không thoát app', ()
   assert.equal(exits, 0);
   guard.reset();
 });
+
+test('Back hoạt động đúng ngay cả khi đồng hồ bắt đầu từ 0', () => {
+  let time = 0;
+  let exits = 0;
+  const guard = createExitGuard({
+    windowMs: 2500,
+    now: () => time,
+    onWarn: () => {},
+    onExit: () => {
+      exits += 1;
+    },
+  });
+
+  guard.press();
+  time = 1000;
+  guard.press();
+  assert.equal(exits, 1);
+});

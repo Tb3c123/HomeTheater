@@ -23,11 +23,11 @@ export interface ExitGuardOptions {
 export function createExitGuard(opts: ExitGuardOptions) {
   const windowMs = opts.windowMs ?? 2500;
   const now = opts.now ?? Date.now;
-  let lastPress = 0;
+  let lastPress: number | null = null;
   let timer = 0;
 
   const reset = () => {
-    lastPress = 0;
+    lastPress = null;
     if (timer) {
       globalThis.clearTimeout(timer);
       timer = 0;
@@ -38,7 +38,7 @@ export function createExitGuard(opts: ExitGuardOptions) {
   return {
     press(): void {
       const t = now();
-      if (lastPress && t - lastPress <= windowMs) {
+      if (lastPress !== null && t - lastPress <= windowMs) {
         reset();
         opts.onExit();
         return;
