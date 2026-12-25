@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(python3 -m unittest*)",
+      "Bash(python3 -m pytest*)",
+      "Bash(python3 *memory_manager*)",
+      "Bash(ruff check*)",
+      "Bash(PYTHONDONTWRITEBYTECODE=1*)"
+    ],
+    "deny": [
+      "Bash(rm -rf /*)",
+      "Bash(git push --force*)",
+      "Bash(git reset --hard*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f /mnt/disk1/Workspace/shared/tools/guardrails/pre_tool_guard.py ] || python3 /mnt/disk1/Workspace/shared/tools/guardrails/pre_tool_guard.py"
+          }
+        ]
+      }
+    ]
+  }
+}
