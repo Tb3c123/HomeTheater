@@ -20,7 +20,11 @@ body {
 
 #app {
   min-height: 100vh;
-  padding: var(--safe-y) var(--safe-x);
+  padding:
+    max(var(--safe-y), var(--safe-top))
+    max(var(--safe-x), var(--safe-right))
+    max(var(--safe-y), var(--safe-bottom))
+    max(var(--safe-x), var(--safe-left));
 }
 
 h1 {

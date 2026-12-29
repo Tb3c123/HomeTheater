@@ -1,0 +1,103 @@
+name: Build iOS Unsigned IPA (AltStore / SideStore)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-ipa:
+    name: Build Unsigned IPA & AltStore Source
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build web assets & sync Capacitor iOS
+        run: |
+          npm ci
+          npm run build
+          if [ ! -d ios ]; then npx cap add ios; fi
+          npx cap sync ios
+
+      - name: Sync version into Info.plist
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          BUILD_NUM="${{ github.run_number }}"
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUM" "$PLIST"
+
+      - name: Build unsigned Release .app
+        run: |
+          if [ -d ios/App/Pods ] && [ -d ios/App/App.xcworkspace ]; then
+            xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+              -sdk iphoneos -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+          else
+            xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+              -sdk iphoneos -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+          fi
+
+      - name: Package HomeTheater.ipa & generate altstore-source.json
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p build/Payload
+          cp -R build/ios/Build/Products/Release-iphoneos/App.app build/Payload/App.app
+          (cd build && zip -qry HomeTheater.ipa Payload)
+          export VERSION=$(node -p "require('./package.json').version")
+          export SIZE=$(stat -f%z build/HomeTheater.ipa)
+          export TODAY=$(date -u +%F)
+          export ICON_URL="https://raw.githubusercontent.com/${REPO}/main/public/icon-512.png"
+          export DL_URL="https://github.com/${REPO}/releases/download/ios-latest/HomeTheater.ipa"
+          node -e '
+            const fs = require("fs");
+            const src = {
+              name: "Home Theater",
+              subtitle: "Ứng dụng xem phim TV & di động",
+              description: "Nguồn cập nhật trực tiếp cho AltStore / SideStore.",
+              iconURL: process.env.ICON_URL,
+              website: "https://github.com/" + process.env.REPO,
+              tintColor: "#e11d48",
+              apps: [{
+                name: "Home Theater",
+                bundleIdentifier: "com.hometheater.app",
+                developerName: "Home Theater",
+                subtitle: "Xem phim mượt trên iPhone/iPad",
+                localizedDescription: "Ứng dụng xem phim chạy độc lập, không phụ thuộc NAS.",
+                iconURL: process.env.ICON_URL,
+                tintColor: "#e11d48",
+                versions: [{
+                  version: process.env.VERSION,
+                  date: process.env.TODAY,
+                  downloadURL: process.env.DL_URL,
+                  size: Number(process.env.SIZE),
+                  minOSVersion: "15.0"
+                }]
+              }]
+            };
+            fs.writeFileSync("build/altstore-source.json", JSON.stringify(src, null, 2) + "\n");
+          '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home-theater-ios-ipa
+          path: |
+            build/HomeTheater.ipa
+            build/altstore-source.json
+
+      - name: Publish GitHub Release ios-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --yes || true
+          gh release create ios-latest build/HomeTheater.ipa build/altstore-source.json \
+            --title "Home Theater iOS (latest)" \
+            --notes "Tải HomeTheater.ipa để cài qua AltStore/SideStore, hoặc thêm altstore-source.json để cập nhật 1 chạm." \
+            --latest=false
