@@ -45,7 +45,6 @@ export class DirectHlsAdapter implements PlayerAdapter {
       this.save();
       this.opts.onEnded();
     });
-    v.addEventListener('click', () => this.toggle());
     window.addEventListener('pagehide', this.save);
     container.append(v);
     void this.load();
@@ -108,29 +107,29 @@ export class DirectHlsAdapter implements PlayerAdapter {
   };
 
   play(): void {
-    // Trình duyệt có thể chặn tự phát: người xem nhấn nút Phát.
     this.video.play()?.catch(() => this.opts.onState(false));
   }
-
   pause(): void {
     this.video.pause();
   }
-
   toggle(): void {
     if (this.video.paused) this.play();
     else this.pause();
   }
-
-  /** `ratio` 0..1 so với tổng thời lượng. */
   seekTo(ratio: number): void {
     const { duration } = this.video;
     if (Number.isFinite(duration)) this.video.currentTime = Math.min(1, Math.max(0, ratio)) * duration;
   }
-
   seekBy(sec: number): void {
     const { currentTime, duration } = this.video;
     const max = Number.isFinite(duration) ? duration : Infinity;
     this.video.currentTime = Math.min(max, Math.max(0, currentTime + sec));
+  }
+  setRate(rate: number): void {
+    this.video.playbackRate = rate;
+  }
+  setFit(fit: 'contain' | 'cover'): void {
+    this.video.style.objectFit = fit;
   }
 
   destroy(): void {

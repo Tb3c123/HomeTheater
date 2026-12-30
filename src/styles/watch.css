@@ -1,13 +1,12 @@
 .watch {
   position: fixed;
   z-index: 20;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  inset: 0;
   display: flex;
   flex-direction: column;
   background: #000;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .watch-stage {
@@ -18,12 +17,14 @@
   justify-content: center;
   width: 100%;
   height: 100%;
+  touch-action: manipulation;
 }
 
 .player-video,
 .player-embed {
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 .player-embed {
@@ -50,8 +51,48 @@
 .watch-top {
   position: absolute;
   z-index: 2;
-  top: var(--safe-y);
-  left: var(--safe-x);
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(var(--safe-y), var(--safe-top)) max(var(--safe-x), var(--safe-right)) 24px max(var(--safe-x), var(--safe-left));
+  background: linear-gradient(rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.35) 60%, transparent);
+}
+
+.watch-top-left,
+.watch-top-right,
+.watch-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.watch-top-right,
+.watch-group {
+  flex-wrap: wrap;
+}
+
+.watch-title {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.watch-center {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  transform: translate(-50%, -50%);
 }
 
 .watch-bar {
@@ -60,28 +101,30 @@
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 32px var(--safe-x) var(--safe-y);
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75) 38%, rgba(0, 0, 0, 0.94));
-  border-top: 0;
+  padding: 28px max(var(--safe-x), var(--safe-right)) max(var(--safe-y), var(--safe-bottom)) max(var(--safe-x), var(--safe-left));
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.72) 34%, rgba(0, 0, 0, 0.94));
 }
 
-.watch-title {
-  margin: 0 0 8px;
-  font-weight: 600;
-}
-
-.watch-buttons {
+.watch-actions {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   flex-wrap: wrap;
-  justify-content: center;
 }
 
-.watch-buttons .btn {
-  margin: 0 8px 8px 0;
-}
-
-.bar-off .watch-bar,
 .bar-off .watch-top,
-.bar-off .player-note {
+.bar-off .watch-center,
+.bar-off .watch-bar,
+.bar-off .player-note,
+.is-locked .watch-top,
+.is-locked .watch-center,
+.is-locked .watch-bar {
   display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .touch-only {
+    display: none;
+  }
 }

@@ -8,12 +8,19 @@ let lastKey = '';
 interface Actions {
   go: (to: string) => void;
   seek: (sec: number) => void;
+  onLock?: () => void;
+  onRate?: () => void;
+  onFit?: () => void;
+  onDrawer?: () => void;
+  onFullscreen?: () => void;
+  rateLabel?: string;
+  fitLabel?: string;
 }
 
 const REPEAT_MS = 250;
 
 /** Nút tua: chạy ngay khi nhấn, lặp đều tới khi thả phím/con trỏ hoặc mất focus. */
-function holdButton(label: string, key: string, act: () => void): HTMLButtonElement {
+function holdButton(label: string, key: string, act: () => void, cls = 'btn'): HTMLButtonElement {
   let timer = 0;
   const stop = () => {
     window.clearInterval(timer);
@@ -24,14 +31,12 @@ function holdButton(label: string, key: string, act: () => void): HTMLButtonElem
     act();
     timer = window.setInterval(() => (el.isConnected ? act() : stop()), REPEAT_MS);
   };
-  // `detail` = 0 là click không kèm con trỏ; nhấn chuột/chạm đã tua ở `pointerdown`.
-  const el = button(label, key, () => {});
+  const el = button(label, key, () => {}, cls);
   el.addEventListener('click', (e) => {
     if (!e.detail) act();
   });
   el.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
-    // Chặn SpatialNav biến Enter thành click (tránh tua hai lần).
     e.preventDefault();
     e.stopPropagation();
     if (!e.repeat) start();
@@ -54,23 +59,36 @@ export function controls(src: WatchSource, hls: DirectHlsAdapter | undefined, ac
     return button(label, key, () => {
       lastKey = key;
       actions.go(to);
-    });
+    }, 'hud-chip');
   };
-  const play = hls ? button('▶ Phát', 'w:play', () => hls.toggle()) : undefined;
-  const seek = (label: string, sec: number) =>
-    hls ? holdButton(label, `w:seek${sec}`, () => actions.seek(sec)) : undefined;
-  const server = src.otherServer;
 
-  const all = [
-    step('⏮ Tập trước', 'w:prev', src.prev),
-    seek('‹ 10s', -10),
-    play,
-    seek('10s ›', 10),
-    step('Tập tiếp theo ⏭', 'w:next', src.next),
-    server && step(`Đổi server: ${server.label}`, 'w:server', server.to),
-  ].filter((el): el is HTMLButtonElement => !!el);
+  const play = hls ? button('▶', 'w:play', () => hls.toggle(), 'hud-round hud-play') : undefined;
+  play?.setAttribute('aria-label', 'Phát hoặc dừng');
+  const center = hls
+    ? [
+        holdButton('↺10', 'w:seek-10', () => actions.seek(-10), 'hud-round'),
+        play!,
+        holdButton('10↻', 'w:seek10', () => actions.seek(10), 'hud-round'),
+      ]
+    : [];
 
+  const lock = actions.onLock ? button('🔒 Khóa', 'w:lock', actions.onLock, 'hud-chip touch-only') : undefined;
+  const rate = hls && actions.onRate ? button(actions.rateLabel ?? '1x', 'w:rate', actions.onRate, 'hud-chip') : undefined;
+  const fit = hls && actions.onFit ? button(actions.fitLabel ?? 'Vừa khung', 'w:fit', actions.onFit, 'hud-chip') : undefined;
+  const topRight = [lock, rate, fit].filter((el): el is HTMLButtonElement => !!el);
+
+  const hasDrawer = !!actions.onDrawer && (src.servers?.length ?? 0) > 0;
+  const drawerBtn = hasDrawer ? button('☰ Tập & Server', 'w:drawer', actions.onDrawer!, 'hud-chip') : undefined;
+  const server = !hasDrawer && src.otherServer ? step(`Đổi server: ${src.otherServer.label}`, 'w:server', src.otherServer.to) : undefined;
+  const fsBtn = actions.onFullscreen ? button('⛶ Toàn MH', 'w:fs', actions.onFullscreen, 'hud-chip touch-only') : undefined;
+
+  const bottomLeft = [step('⏮ Trước', 'w:prev', src.prev), step('Tiếp ⏭', 'w:next', src.next)].filter(
+    (el): el is HTMLButtonElement => !!el,
+  );
+  const bottomRight = [drawerBtn, server, fsBtn].filter((el): el is HTMLButtonElement => !!el);
+
+  const all = [...center, ...bottomLeft, ...bottomRight, ...topRight];
   const first = all.find((el) => el.dataset.key === lastKey) ?? play ?? all[0];
   first?.setAttribute('data-autofocus', '');
-  return { all, play };
+  return { center, topRight, bottomLeft, bottomRight, all, play, rate, fit };
 }

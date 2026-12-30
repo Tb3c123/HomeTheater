@@ -18,6 +18,8 @@ export interface WatchSource {
   prev?: string;
   next?: string;
   otherServer?: { label: string; to: string };
+  servers?: EpisodeServer[];
+  serverIndex?: number;
   /** Server dự phòng chưa thử, có cùng tập và có luồng phát trực tiếp. */
   fallback?: string;
   /** Đã thử dự phòng: nút Thử lại quay về server đầu tiên. */
@@ -106,6 +108,8 @@ export async function loadSource(route: Route): Promise<WatchSource> {
     prev: to(items[at - 1]),
     next: to(items[at + 1]),
     otherServer,
+    servers,
+    serverIndex: s,
     fallback: findFallback(slug, servers, s, episode, tried),
     retry: first === undefined ? undefined : to(episode, first),
   };

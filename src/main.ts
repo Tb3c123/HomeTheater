@@ -6,6 +6,7 @@ import './styles/pages.css';
 import './styles/detail.css';
 import './styles/watch.css';
 import './styles/watch-player.css';
+import './styles/watch-drawer.css';
 import './styles/settings.css';
 import { bindAndroidBack, createExitGuard, exitApp } from './core/capacitor-back';
 import { createRouter, type Route } from './core/router';

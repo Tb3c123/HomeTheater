@@ -1,61 +1,120 @@
-/* Thanh tiến độ, thông báo tua và hộp tự chuyển tập. */
+/* Thanh tiến độ kéo mượt, thông báo tua, badge 2x, khóa cảm ứng và tự chuyển tập. */
 .seek {
   display: flex;
   align-items: center;
   margin: 0 0 12px;
-  padding: 6px 8px;
+  padding: 10px 6px;
   border-radius: var(--radius);
   cursor: pointer;
+  touch-action: none;
 }
 
-/* Thanh trải hết chiều ngang nên không phóng to khi focus, tránh tràn viền. */
 .seek[tabindex]:focus {
   transform: none;
 }
 
 .seek-track {
+  position: relative;
   flex: 1;
-  height: 8px;
-  overflow: hidden;
-  background: var(--line);
-  border-radius: 4px;
+  height: 6px;
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 99px;
+}
+
+.seek.is-scrubbing .seek-track {
+  height: 9px;
 }
 
 .seek-fill {
+  position: relative;
   width: 0;
   height: 100%;
   background: var(--accent);
+  border-radius: 99px;
+}
+
+.seek-thumb {
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.seek.is-scrubbing .seek-thumb {
+  width: 20px;
+  height: 20px;
+  right: -10px;
 }
 
 .seek-time {
   margin-left: 12px;
-  font-size: var(--text-card);
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.seek-toast {
+.seek-toast,
+.boost-badge,
+.lock-pill {
   display: none;
   position: absolute;
-  top: 40%;
-  left: 50%;
-  padding: 8px 20px;
-  font-size: var(--text-row);
+  z-index: 4;
+  padding: 8px 16px;
   font-weight: 700;
-  background: var(--surface);
-  border-radius: var(--radius);
+  color: #fff;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  border-radius: 99px;
+}
+
+.seek-toast {
+  top: 42%;
+  left: 50%;
+  font-size: var(--text-row);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
-.seek-toast.show {
+.seek-toast.is-left {
+  left: 20%;
+}
+
+.seek-toast.is-right {
+  left: 80%;
+}
+
+.boost-badge {
+  top: max(var(--safe-y), var(--safe-top), 18px);
+  left: 50%;
+  font-size: var(--text-meta);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.lock-pill {
+  bottom: max(var(--safe-y), var(--safe-bottom), 24px);
+  left: 50%;
+  font-size: var(--text-card);
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.seek-toast.show,
+.boost-badge.show,
+.lock-pill.show {
   display: block;
 }
 
 .autonext {
   position: absolute;
-  top: var(--safe-y);
-  right: var(--safe-x);
+  z-index: 3;
+  top: max(var(--safe-y), var(--safe-top));
+  right: max(var(--safe-x), var(--safe-right));
   padding: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
