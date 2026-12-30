@@ -9,18 +9,19 @@ import { createAutoNext } from './autonext';
 import { controls } from './controls';
 import { createEpisodeDrawer } from './drawer';
 import { createTouchGestures } from './gestures';
-import { buildWatchShell, createLockController, createMediaPrefs, toggleFullscreen } from './hud';
+import { buildWatchShell, createFullscreenController, createLockController, createMediaPrefs } from './hud';
 import { createOverlay } from './overlay';
 import { createSeekbar } from './seekbar';
 import { loadSource, type WatchSource } from './source';
-
 export async function watchPage(ctx: PageContext): Promise<void> {
   const { view, route, nav, ready, reload, replace, back, onLeave } = ctx;
   let source: WatchSource | undefined;
   let switching = 0;
+  let fs: ReturnType<typeof createFullscreenController> | undefined;
+  let fsBtn: HTMLButtonElement | undefined;
   const leave = () => {
     window.clearTimeout(switching);
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    if (fs) void fs.exit();
     const to = source?.detail ?? '';
     const from: unknown = history.state?.from;
     if (!to || (typeof from === 'string' && from.split('?')[0] === to.split('?')[0])) back();
@@ -28,9 +29,9 @@ export async function watchPage(ctx: PageContext): Promise<void> {
   };
   const ui = buildWatchShell(leave);
   const { root, stage, title, top, topRight, center, bar, actions, bottomLeft, bottomRight, backBtn } = ui;
+  fs = createFullscreenController(root, (label) => { if (fsBtn) fsBtn.textContent = label; });
   view.append(root);
   ready();
-
   try {
     source = await loadSource(route);
   } catch (err) {
@@ -40,7 +41,6 @@ export async function watchPage(ctx: PageContext): Promise<void> {
   if (!view.isConnected) return;
   const src = source;
   title.textContent = src.title;
-
   let player: PlayerAdapter | undefined;
   let hls: DirectHlsAdapter | undefined;
   let playBtn: HTMLButtonElement | undefined;
@@ -53,7 +53,6 @@ export async function watchPage(ctx: PageContext): Promise<void> {
         onSelect: replace, onClose: () => overlay.show(true),
       })
     : undefined;
-
   const fail = (message: string) => {
     autoNext.close();
     player?.destroy();
@@ -68,7 +67,6 @@ export async function watchPage(ctx: PageContext): Promise<void> {
     overlay.show();
     nav.focus(stage.querySelector<HTMLElement>('[data-key="w:retry"]'));
   };
-
   if (src.direct) {
     const video = (player = hls = new DirectHlsAdapter({
       url: src.direct, slug: src.slug, episodeSlug: src.episodeSlug,
@@ -84,28 +82,30 @@ export async function watchPage(ctx: PageContext): Promise<void> {
     bar.insertBefore(seekbar.el, actions);
     root.append(seekbar.toast);
   } else if (src.embed) player = new EmbedFrameAdapter(src.embed);
-
   const prefs = createMediaPrefs(src.slug, hls);
   root.append(prefs.boostBadge);
   const lock = createLockController(root, () => overlay.show(false), () => overlay.hide());
   const made = controls(src, hls, {
     go: replace,
-    seek: (sec) => { seekbar?.seek(sec); overlay.show(); },
+    seek: (sec) => {
+      seekbar?.seek(sec, undefined, Math.abs(sec), true);
+      overlay.show();
+    },
     onLock: lock.lock,
     onRate: () => { if (made.rate) made.rate.textContent = prefs.cycleRate(); overlay.show(); },
     onFit: () => { if (made.fit) made.fit.textContent = prefs.toggleFit(); overlay.show(); },
     onDrawer: drawer ? () => { overlay.hide(); drawer.open(); } : undefined,
-    onFullscreen: () => toggleFullscreen(root),
+    onFullscreen: () => { void fs?.toggle(); },
     rateLabel: prefs.rateLabel(),
     fitLabel: prefs.fitLabel(),
   });
+  fsBtn = made.fsBtn;
   playBtn = made.play;
   topRight.append(...made.topRight);
   center.append(...made.center);
   bottomLeft.append(...made.bottomLeft);
   bottomRight.append(...made.bottomRight);
   if (made.all.length) backBtn.removeAttribute('data-autofocus');
-
   const overlay = createOverlay(root, [top, center, bar], nav, {
     modal: () => autoNext.isOpen() || !!drawer?.isOpen() || lock.isLocked() || !player,
     onOk: () => hls?.toggle(),
@@ -120,7 +120,6 @@ export async function watchPage(ctx: PageContext): Promise<void> {
     isLocked: lock.isLocked,
     onLockedTap: lock.flash,
   });
-
   const onBack = () => {
     if (lock.isLocked()) { lock.unlock(); nav.pushBack(onBack); return; }
     if (overlay.hidden() || !player) return leave();
@@ -130,6 +129,7 @@ export async function watchPage(ctx: PageContext): Promise<void> {
   nav.pushBack(onBack);
   onLeave(() => {
     window.clearTimeout(switching);
+    fs?.destroy();
     lock.destroy();
     autoNext.close();
     drawer?.destroy();
@@ -138,7 +138,6 @@ export async function watchPage(ctx: PageContext): Promise<void> {
     overlay.destroy();
     player?.destroy();
   });
-
   if (src.film) addHistory(src.film);
   const seen = getProgress(src.slug, src.episodeSlug);
   saveProgress({ slug: src.slug, episodeSlug: src.episodeSlug, time: seen?.time ?? 0, duration: seen?.duration ?? 0 });

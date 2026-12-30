@@ -20,20 +20,27 @@ interface Actions {
 const REPEAT_MS = 250;
 
 /** Nút tua: chạy ngay khi nhấn, lặp đều tới khi thả phím/con trỏ hoặc mất focus. */
-function holdButton(label: string, key: string, act: () => void, cls = 'btn'): HTMLButtonElement {
+function holdButton(label: string, key: string, act: (el: HTMLButtonElement) => void, cls = 'btn'): HTMLButtonElement {
   let timer = 0;
+  let pulseTimer = 0;
+  const pulse = (el: HTMLButtonElement) => {
+    el.classList.add('is-pulse');
+    window.clearTimeout(pulseTimer);
+    pulseTimer = window.setTimeout(() => el.classList.remove('is-pulse'), 260);
+  };
   const stop = () => {
     window.clearInterval(timer);
     timer = 0;
   };
   const start = () => {
     stop();
-    act();
-    timer = window.setInterval(() => (el.isConnected ? act() : stop()), REPEAT_MS);
+    act(el);
+    pulse(el);
+    timer = window.setInterval(() => (el.isConnected ? act(el) : stop()), REPEAT_MS);
   };
   const el = button(label, key, () => {}, cls);
   el.addEventListener('click', (e) => {
-    if (!e.detail) act();
+    if (!e.detail) { act(el); pulse(el); }
   });
   el.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
@@ -90,5 +97,5 @@ export function controls(src: WatchSource, hls: DirectHlsAdapter | undefined, ac
   const all = [...center, ...bottomLeft, ...bottomRight, ...topRight];
   const first = all.find((el) => el.dataset.key === lastKey) ?? play ?? all[0];
   first?.setAttribute('data-autofocus', '');
-  return { center, topRight, bottomLeft, bottomRight, all, play, rate, fit };
+  return { center, topRight, bottomLeft, bottomRight, all, play, rate, fit, fsBtn };
 }

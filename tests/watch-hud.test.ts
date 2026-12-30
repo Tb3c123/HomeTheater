@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { classifyTapZone } from '../src/pages/watch/gestures';
 import { getFilmRate, getSavedFit, nextRate, saveFilmRate, saveFit } from '../src/pages/watch/prefs';
+import { shouldShowSeekToast } from '../src/pages/watch/seekbar';
 
 class MemoryStorage {
   private values = new Map<string, string>();
@@ -34,4 +35,9 @@ test('phân vùng chạm theo phần trăm chiều rộng', () => {
   assert.equal(classifyTapZone(34, 100), 'left');
   assert.equal(classifyTapZone(50, 100), 'center');
   assert.equal(classifyTapZone(66, 100), 'right');
+});
+
+test('nút tua HUD im lặng, gesture vẫn hiện thông báo tua', () => {
+  assert.equal(shouldShowSeekToast(true), false);
+  assert.equal(shouldShowSeekToast(false), true);
 });

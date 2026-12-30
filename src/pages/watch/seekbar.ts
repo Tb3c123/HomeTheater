@@ -18,6 +18,10 @@ interface SeekTarget {
   toggle(): void;
 }
 
+export function shouldShowSeekToast(silent: boolean): boolean {
+  return !silent;
+}
+
 export function createSeekbar(player: SeekTarget, onScrub?: (active: boolean) => void) {
   const thumb = h('span', { class: 'seek-thumb' });
   const fillEl = h('div', { class: 'seek-fill' }, thumb);
@@ -55,8 +59,9 @@ export function createSeekbar(player: SeekTarget, onScrub?: (active: boolean) =>
     timer = window.setTimeout(() => toast.classList.remove('show'), TOAST_MS);
   }
 
-  function seek(sec: number, side?: 'left' | 'right', total = Math.abs(sec)): void {
+  function seek(sec: number, side?: 'left' | 'right', total = Math.abs(sec), silent = false): void {
     player.seekBy(sec);
+    if (!shouldShowSeekToast(silent)) return;
     const prefix = sec > 0 ? '+' : '-';
     const arrow = side === 'left' ? '« ' : side === 'right' ? ' »' : '';
     showToast(side === 'left' ? `${arrow}${prefix}${total}s` : `${prefix}${total}s${arrow}`, side);

@@ -1,6 +1,10 @@
 package com.hometheater.app;
 
+import android.content.pm.ActivityInfo;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -8,10 +12,22 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+  private volatile boolean landscapeLocked = false;
+
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
-    WebView.setWebContentsDebuggingEnabled(true);
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      WindowManager.LayoutParams lp = getWindow().getAttributes();
+      lp.layoutInDisplayCutoutMode =
+          WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+      getWindow().setAttributes(lp);
+    }
+    WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+    if (webView != null) {
+      WebView.setWebContentsDebuggingEnabled(true);
+      webView.addJavascriptInterface(new NativeBridge(), "HomeTheaterNative");
+    }
     hideSystemBars();
   }
 
@@ -29,5 +45,30 @@ public class MainActivity extends BridgeActivity {
     c.hide(WindowInsetsCompat.Type.systemBars());
     c.setSystemBarsBehavior(
         WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+  }
+
+  private final class NativeBridge {
+    @JavascriptInterface
+    public boolean isFullscreen() {
+      return landscapeLocked;
+    }
+
+    @JavascriptInterface
+    public void enterFullscreen() {
+      landscapeLocked = true;
+      runOnUiThread(() -> {
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        hideSystemBars();
+      });
+    }
+
+    @JavascriptInterface
+    public void exitFullscreen() {
+      landscapeLocked = false;
+      runOnUiThread(() -> {
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        hideSystemBars();
+      });
+    }
   }
 }

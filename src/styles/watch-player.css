@@ -73,20 +73,33 @@
 }
 
 .seek-toast {
-  top: 42%;
+  top: 46%;
   left: 50%;
-  font-size: var(--text-row);
+  padding: 0;
+  color: rgba(255, 255, 255, 0.82);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-meta);
+  font-weight: 700;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
 .seek-toast.is-left {
-  left: 20%;
+  left: max(var(--safe-x), 8%);
+  transform: translateY(-50%);
 }
 
 .seek-toast.is-right {
-  left: 80%;
+  left: auto;
+  right: max(var(--safe-x), 8%);
+  transform: translateY(-50%);
 }
+
+.hud-round.is-pulse { animation: seek-pulse 260ms ease-out; }
+@keyframes seek-pulse { 50% { transform: scale(1.12); } }
 
 .boost-badge {
   top: max(var(--safe-y), var(--safe-top), 18px);

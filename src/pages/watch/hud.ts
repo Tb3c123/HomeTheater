@@ -21,19 +21,65 @@ export function buildWatchShell(onLeave: () => void) {
   return { root, stage, title, top, topRight, center, bar, actions, bottomLeft, bottomRight, backBtn };
 }
 
-export function toggleFullscreen(root: HTMLElement): void {
-  if (document.fullscreenElement) {
-    void document.exitFullscreen().catch(() => {});
-    return;
+type NativeFullscreen = { isFullscreen(): boolean; enterFullscreen(): void; exitFullscreen(): void };
+type FullscreenRoot = HTMLElement & { webkitRequestFullscreen?: () => void };
+
+export function isFullscreenActive(): boolean {
+  const native = (window as Window & { HomeTheaterNative?: NativeFullscreen }).HomeTheaterNative;
+  const doc = document as Document & { webkitFullscreenElement?: Element | null };
+  return !!native?.isFullscreen() || !!document.fullscreenElement || !!doc.webkitFullscreenElement;
+}
+
+export function createFullscreenController(root: HTMLElement, onLabel: (label: string) => void) {
+  const native = (window as Window & { HomeTheaterNative?: NativeFullscreen }).HomeTheaterNative;
+  const sync = () => {
+    const active = isFullscreenActive();
+    root.classList.toggle('is-fs', active);
+    onLabel(active ? '✕ Thu nhỏ' : '⛶ Toàn MH');
+  };
+  const change = () => sync();
+  document.addEventListener('fullscreenchange', change);
+  document.addEventListener('webkitfullscreenchange', change);
+  sync();
+
+  async function enter(): Promise<boolean> {
+    if (native) native.enterFullscreen();
+    else {
+      const docEl = document.documentElement as FullscreenRoot;
+      const target = root as FullscreenRoot;
+      try {
+        if (docEl.requestFullscreen) await docEl.requestFullscreen({ navigationUI: 'hide' });
+        else if (target.requestFullscreen) await target.requestFullscreen();
+        else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+        else if ((root.querySelector('video') as HTMLVideoElement & { webkitEnterFullscreen?: () => void } | null)?.webkitEnterFullscreen) {
+          (root.querySelector('video') as HTMLVideoElement & { webkitEnterFullscreen: () => void }).webkitEnterFullscreen();
+        } else return false;
+        await screen.orientation?.lock?.('landscape').catch(() => {});
+      } catch { return false; }
+    }
+    sync();
+    return isFullscreenActive();
   }
-  const el = root as HTMLElement & { webkitRequestFullscreen?: () => void };
-  const req = el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.();
-  Promise.resolve(req)
-    .then(() => {
-      const ori = screen.orientation as ScreenOrientation & { lock?: (m: string) => Promise<void> };
-      return ori?.lock?.('landscape').catch(() => {});
-    })
-    .catch(() => {});
+
+  async function exit(): Promise<boolean> {
+    if (!isFullscreenActive()) return true;
+    if (native) native.exitFullscreen();
+    else {
+      screen.orientation?.unlock?.();
+      try { await document.exitFullscreen?.(); } catch { return false; }
+    }
+    sync();
+    return !isFullscreenActive();
+  }
+
+  return {
+    enter, exit,
+    toggle: () => isFullscreenActive() ? exit() : enter(),
+    destroy: () => {
+      document.removeEventListener('fullscreenchange', change);
+      document.removeEventListener('webkitfullscreenchange', change);
+    },
+  };
 }
 
 export function createLockController(root: HTMLElement, onUnlock: () => void, onLock: () => void) {
